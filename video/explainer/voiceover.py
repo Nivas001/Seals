@@ -15,7 +15,7 @@ LINES = [
     (8.9,  6.0, "One worn seal. One seized bearing. And the whole line stops."),
     (15.2, 2.6, "That's where we come in."),
     (18.9, 10.4, "Step one. Tell us what you need. Send a part number, a drawing, or just a photo on WhatsApp. You'll have a quote within one working day."),
-    (30.9, 13.9, "Step two. We find the best source. Genuine parts from manufacturers and trusted sellers, in India and abroad. S K F from Sweden. F A G and I N A from Germany. N T N from Japan."),
+    (30.9, 13.9, "Step two. We find the best source. Genuine parts from manufacturers and trusted sellers, in India and abroad."),
     (45.6, 10.8, "Step three. Trading is what we do. We compare sellers, buy in volume, and pass the saving on to you. So you pay less than the market."),
     (57.7, 8.8, "Step four. Every part is matched to your spec, quality checked, and packed with care, right here in Hosur."),
     (67.7, 8.6, "Step five. It's on the move. By road across India, by air when it's urgent, and by sea for export."),

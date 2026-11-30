@@ -14,7 +14,7 @@ LINES = [
     (0.9,  7.6, "This is Arka International. Industrial trading, done right."),
     (9.9,  8.6, "When one part fails, the whole line stops. And every hour of downtime costs money. That's where we come in."),
     (19.8, 10.9, "Step one. Tell us what you need. Send a part number, a drawing, or just a photo, on WhatsApp, phone or email. You'll get a quote within one working day."),
-    (31.9, 14.6, "Step two. We find the best source. We buy genuine parts from manufacturers and trusted sellers, in India and abroad. Like S K F from Sweden, F A G and I N A from Germany, and N T N from Japan."),
+    (31.9, 14.6, "Step two. We find the best source. We buy genuine parts from manufacturers and trusted sellers, in India and abroad."),
     (47.8, 10.8, "Step three. Trading is what we do. We compare sellers and buy in volume, so you pay less than the market price."),
     (59.9, 8.8, "Step four. Every part is matched to your spec, checked for quality, and packed safely at our Hosur office."),
     (69.8, 10.8, "Step five. We deliver by road across India, by air for urgent orders, and by sea for exports. Right to your plant, on time."),
