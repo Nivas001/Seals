@@ -157,12 +157,11 @@ export const CATEGORIES: ProductCategory[] = [
   {
     slug: "bearings",
     name: "Bearings",
-    short: "Genuine SKF, FAG, NTN & INA bearings — ball and ceramic.",
+    short: "Genuine ball and ceramic bearings.",
     description:
-      "Supply and distribution of premium bearing brands including SKF, FAG, NTN and INA — ball, ceramic and specialty bearings for industrial rotating equipment.",
+      "Supply of genuine bearings — ball, ceramic and specialty bearings for industrial rotating equipment.",
     image: bearings,
     count: 2,
-    brands: ["SKF", "FAG", "NTN", "INA"],
     items: ["Ball Bearings", "Ceramic Bearings"],
   },
   {

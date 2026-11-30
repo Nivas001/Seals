@@ -1,4 +1,4 @@
-import { AboutFacts, WhyTrader, BrandsAndClients, WorkingWithUs, HowWeWorkVideo, AboutHeroCollage } from "@/components/about/AboutSections";
+import { AboutFacts, WhyTrader, WorkingWithUs, HowWeWorkVideo, AboutHeroCollage } from "@/components/about/AboutSections";
 import { WhereWeAre } from "@/components/about/AboutExtras";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
@@ -72,8 +72,6 @@ function AboutPage() {
         <WhyTrader />
 
         <HowWeWorkVideo />
-
-        <BrandsAndClients />
 
         <WorkingWithUs motto={motto} />
 

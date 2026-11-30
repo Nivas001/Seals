@@ -75,7 +75,7 @@ export const SEO_PAGES: SeoPage[] = [
       },
       {
         q: "What products can I buy from AARRKKAA in Hosur?",
-        a: "Pumps, mechanical seals, elastomers (O-rings, oil seals, gaskets), silicone products, hoses, stainless steel parts and pump spares, bearings (SKF, FAG, INA, NTN), couplings, nozzles, valves, springs, motors and gearboxes.",
+        a: "Pumps, mechanical seals, elastomers (O-rings, oil seals, gaskets), silicone products, hoses, stainless steel parts and pump spares, bearings, couplings, nozzles, valves, springs, motors and gearboxes.",
       },
       {
         q: "Are you a manufacturer?",
@@ -184,26 +184,26 @@ export const SEO_PAGES: SeoPage[] = [
     slug: "bearings-in-hosur",
     category: "bearings",
     product: "Bearings",
-    title: "Buy SKF, FAG, INA & NTN Bearings in Hosur — Genuine | AARRKKAA",
+    title: "Buy Genuine Bearings in Hosur — Ball & Ceramic | AARRKKAA",
     description:
-      "Buy genuine SKF, FAG, INA and NTN bearings in Hosur. Ball bearings and ceramic bearings for pumps, motors and rotating equipment from AARRKKAA International, Hosur, Tamil Nadu.",
+      "Buy genuine bearings in Hosur. Ball bearings and ceramic bearings for pumps, motors and rotating equipment from AARRKKAA International, Hosur, Tamil Nadu.",
     h1: "Buy genuine bearings in Hosur",
     intro:
-      "We supply genuine ball bearings and ceramic bearings from SKF, FAG, INA and NTN to plants around Hosur, for pumps, motors, gearboxes and other rotating equipment. Send the bearing number and quantity and we will confirm brand, price and availability.",
+      "We supply genuine ball bearings and ceramic bearings to plants around Hosur, for pumps, motors, gearboxes and other rotating equipment. Send the bearing number and quantity and we will confirm the make, price and availability.",
     alsoKnownAs: [
       "bearing dealers in Hosur",
-      "SKF bearing supplier Hosur",
-      "FAG bearing shop Hosur",
+      "ball bearing supplier Hosur",
+      "bearing shop Hosur",
       "bearing supplier Krishnagiri / Bengaluru",
     ],
     faqs: [
       {
-        q: "Where can I buy SKF or FAG bearings in Hosur?",
+        q: "Where can I buy bearings in Hosur?",
         a: `From AARRKKAA International, ${ADDRESS_LINE}. Send the bearing number and quantity by WhatsApp or phone on +91 78069 36475.`,
       },
       {
         q: "Are the bearings genuine?",
-        a: "Yes. We supply genuine bearings from SKF, FAG, INA and NTN.",
+        a: "Yes. We supply genuine bearings only, and confirm the make with every quote.",
       },
       ...commonFaqs("bearings"),
     ],

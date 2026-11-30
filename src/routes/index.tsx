@@ -1,5 +1,4 @@
-import { FinderBand, IndustriesShowcase, GlobalReach, WhyUsBento, ProcessTimeline, ClientMarquee } from "@/components/home/HomeSections";
-import { CLIENTS, BRANDS } from "@/data/clients";
+import { FinderBand, IndustriesShowcase, GlobalReach, WhyUsBento, ProcessTimeline } from "@/components/home/HomeSections";
 import { FaqSection } from "@/components/site/FaqSection";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
@@ -33,9 +32,6 @@ export const Route = createFileRoute("/")({
     return { heroImages, dbCategories };
   }
 });
-
-// Client logos shown in the hero trust row (only clients with a real logo file, capped so the row stays one line).
-const HERO_CLIENTS = CLIENTS.filter((c): c is { name: string; logo: string } => Boolean(c.logo)).slice(0, 4);
 
 const BENTO_SLOT_CLASSES: string[] = [
   "sm:col-span-4 sm:row-span-2", // Slot 0: Top Left Large
@@ -113,7 +109,6 @@ function Home() {
         <StatsBand categoryCount={dbCategories?.length || CATEGORIES.length} />
         <AboutPreview />
         <ProductsBento featured={featured} />
-        <ClientMarquee />
         <SealAssembly />
         <FinderBand />
         <IndustriesShowcase />
@@ -314,30 +309,6 @@ function Hero({ images }: { images: { id: string, url: string }[] }) {
               ))}
             </motion.ul>
 
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.8, ease: EASE_OUT }}
-              className="mt-8 grid gap-4 border-t border-hairline pt-6 sm:grid-cols-2 sm:gap-6"
-            >
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Trusted by</div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  {HERO_CLIENTS.map((c) => (
-                    <img key={c.name} src={c.logo} alt={c.name} decoding="async" className="h-5 w-auto max-w-[8.5rem] object-contain sm:h-6" />
-                  ))}
-                  <span className="text-xs font-semibold text-muted-foreground">+{CLIENTS.length - HERO_CLIENTS.length} more plants</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Genuine brands we supply</div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  {BRANDS.map((b) => (
-                    <img key={b.name} src={b.logo} alt={b.name} decoding="async" className={`w-auto max-w-[4.5rem] object-contain ${b.square ? "h-8 sm:h-9" : "h-5 sm:h-6"}`} />
-                  ))}
-                </div>
-              </div>
-            </motion.div>
           </div>
 
           {/* Hero bento */}
@@ -611,9 +582,8 @@ function ProductsBento({ featured }: { featured: Array<{ slug: string; name: str
 
 /* ─── INDUSTRIES ─── */
 /* ─── TESTIMONIALS ─── */
-// `client` is optional: set it to a name from CLIENTS (data/clients.ts) only once that company
-// has agreed to be named with its quote, and its logo replaces the industry icon on the card.
-type Testimonial = { quote: string; name: string; role: string; industry: IndustryKey; client?: string };
+// Quotes stay anonymous: no company names or logos.
+type Testimonial = { quote: string; name: string; role: string; industry: IndustryKey };
 
 const TESTIMONIALS: Testimonial[] = [
   {
@@ -693,22 +663,12 @@ function Testimonials() {
                   </p>
                 </div>
                 <div className="mt-5 flex items-center gap-3 border-t border-hairline pt-4">
-                  {(() => {
-                    const client = t.client ? CLIENTS.find((c) => c.name === t.client) : undefined;
-                    return client?.logo ? (
-                      <span className="grid h-11 min-w-11 shrink-0 place-items-center rounded-xl border border-hairline bg-white px-2">
-                        <img src={client.logo} alt={client.name} className="h-6 w-auto max-w-[5.5rem] object-contain" />
-                      </span>
-                    ) : (
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brass/[0.08] text-ink">
-                        <IndustryIcon kind={t.industry} className="h-7 w-7" />
-                      </span>
-                    );
-                  })()}
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brass/[0.08] text-ink">
+                    <IndustryIcon kind={t.industry} className="h-7 w-7" />
+                  </span>
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-ink">{t.name}</div>
                     <div className="mt-0.5 text-[12px] text-muted-foreground">
-                      {t.client ? `${t.client} · ` : ""}
                       {t.role}
                     </div>
                   </div>

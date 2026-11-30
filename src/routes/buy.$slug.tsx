@@ -275,7 +275,7 @@ function BuyPage() {
               <li><span className="font-semibold text-ink">Local office in Hosur.</span> Talk to someone nearby who can see the part and the problem.</li>
               <li><span className="font-semibold text-ink">Lower cost.</span> As a trading company we compare prices across manufacturers and sellers and pass the saving on.</li>
               <li><span className="font-semibold text-ink">Quote within one working day.</span> Send a part number, drawing or photo of the old part.</li>
-              <li><span className="font-semibold text-ink">Genuine parts.</span> Genuine SKF, FAG, INA and NTN bearings, certified elastomers and traceable stainless steel.</li>
+              <li><span className="font-semibold text-ink">Genuine parts.</span> Genuine bearings, certified elastomers and traceable stainless steel.</li>
               <li><span className="font-semibold text-ink">Easy payment.</span> Bank transfer, UPI and cards.</li>
             </ul>
           </div>

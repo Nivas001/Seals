@@ -310,7 +310,7 @@ const ITEM_DESCRIPTIONS: Record<string, string> = {
   "Tri Clover Clamps":
     "Sanitary tri-clamp couplings in SS304/SS316 for quick-release hygienic pipework.",
   "Ball Bearings":
-    "Deep-groove and angular-contact ball bearings from SKF, FAG, NTN and INA — genuine stock with cross-reference support.",
+    "Deep-groove and angular-contact ball bearings — genuine stock with cross-reference support.",
   "Ceramic Bearings":
     "Hybrid and full-ceramic bearings for high-speed, high-temperature and corrosive environments where steel fails.",
   "Chain Coupling":

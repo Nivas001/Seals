@@ -17,8 +17,6 @@ import {
   Layers,
 } from "lucide-react";
 import { CATEGORIES, COMPANY, SECTORS } from "@/data/catalog";
-import { BRANDS, CLIENTS } from "@/data/clients";
-import { ClientLogo } from "@/components/site/ClientLogo";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -27,8 +25,8 @@ export function AboutFacts({ categoryCount = CATEGORIES.length }: { categoryCoun
   const facts = [
     { k: String(categoryCount), v: "product families" },
     { k: String(SECTORS.length), v: "industries served" },
-    { k: `${CLIENTS.length}+`, v: "client companies" },
-    { k: String(BRANDS.length), v: "genuine bearing brands" },
+    { k: "1 day", v: "quote turnaround" },
+    { k: "Worldwide", v: "dispatch from Hosur" },
   ];
   return (
     <section className="mx-auto mt-12 max-w-6xl px-5 sm:mt-16 sm:px-8">
@@ -99,53 +97,6 @@ export function WhyTrader() {
           </motion.li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-/* Where the brands come from, and the companies we deliver to. */
-const BRAND_ORIGIN: Record<string, string> = { SKF: "Sweden", FAG: "Germany", INA: "Germany", NTN: "Japan" };
-
-export function BrandsAndClients() {
-  return (
-    <section className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-8">
-      <h2 className="max-w-2xl font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
-        Brands we buy. <span className="italic text-brass">Companies we supply.</span>
-      </h2>
-      <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_1.4fr]">
-        <div className="rounded-3xl border border-hairline bg-surface p-6 sm:p-8">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Genuine bearings, from the source</div>
-          <ul className="mt-5 grid grid-cols-2 gap-3">
-            {BRANDS.map((b) => (
-              <li key={b.name} className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-background p-4">
-                <span className="grid h-16 place-items-center">
-                  <ClientLogo client={b} size="lg" />
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{BRAND_ORIGIN[b.name] ?? ""}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-3xl border border-hairline bg-surface p-6 sm:p-8">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Some of the {CLIENTS.length} companies we supply
-          </div>
-          {/* Only clients with a logo file are shown; text-only entries stay out until a logo is added. */}
-          <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {CLIENTS.filter((c) => c.logo).map((c) => (
-              <li key={c.name} className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-background px-3 py-3.5 text-center">
-                <span className="grid h-10 place-items-center">
-                  <ClientLogo client={c} />
-                </span>
-                <span className="text-[11.5px] font-semibold leading-snug text-ink/75">{c.name}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            Electronics, energy, pharma, food, coatings, oilfield and engineering companies.
-          </p>
-        </div>
-      </div>
     </section>
   );
 }

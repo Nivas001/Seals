@@ -11,8 +11,6 @@ import {
 } from "lucide-react";
 import { SECTORS } from "@/data/catalog";
 import { TradeLanes } from "@/components/site/TradeLanes";
-import { BRANDS, CLIENTS } from "@/data/clients";
-import { ClientLogo } from "@/components/site/ClientLogo";
 
 import silicone from "@/assets/cat-silicone.jpg";
 import elastomers from "@/assets/cat-elastomers.jpg";
@@ -200,20 +198,18 @@ export function IndustriesShowcase() {
 }
 
 /* ───────────────────────── GLOBAL REACH (trade network map) ───────────────────────── */
-const SOURCE_BRANDS = [
-  { country: "Sweden", code: "SE", brands: ["SKF"] },
-  { country: "Germany", code: "DE", brands: ["FAG", "INA"] },
-  { country: "Japan", code: "JP", brands: ["NTN"] },
+const SOURCES = [
+  { country: "Sweden", code: "SE", parts: "Bearings" },
+  { country: "Germany", code: "DE", parts: "Bearings & precision parts" },
+  { country: "Japan", code: "JP", parts: "Bearings" },
 ];
 
 export function GlobalReach() {
   const reduce = useReducedMotion();
   const [focus, setFocus] = useState<string | null>(null);
-  const logoFor = (name: string) => BRANDS.find((b) => b.name === name);
-  const brandCount = SOURCE_BRANDS.reduce((n, s) => n + s.brands.length, 0);
   const facts = [
-    { value: String(SOURCE_BRANDS.length), label: "Source countries" },
-    { value: String(brandCount), label: "Global brands" },
+    { value: String(SOURCES.length), label: "Source countries" },
+    { value: "Global", label: "Delivery reach" },
     { value: "1", label: "Dispatch hub" },
   ];
 
@@ -260,7 +256,7 @@ export function GlobalReach() {
           </div>
           <motion.div {...fadeUp(0.1)} className="lg:justify-self-end">
             <p className="max-w-md text-base leading-relaxed text-slate-300">
-              We buy genuine parts from leading brands in their home countries and ship them to process plants around the world at competitive prices.
+              We buy genuine parts from manufacturers and trusted sellers in India and abroad, and ship them to process plants around the world at competitive prices.
             </p>
             <dl className="mt-6 grid max-w-md grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
               {facts.map((f) => (
@@ -284,7 +280,7 @@ export function GlobalReach() {
           {/* Legend: under the map on phones, overlaid on its lower edge from tablet up */}
           <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-white/[0.06] px-4 py-3 text-[11px] text-slate-300 sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-[#0b1324] sm:via-[#0b1324]/80 sm:to-transparent sm:px-6 sm:pb-4 sm:pt-8 sm:text-xs">
             <span className="inline-flex items-center gap-2">
-              <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-amber-300 to-amber-300/20" /> Sourced from brand home countries
+              <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-amber-300 to-amber-300/20" /> Sourced from abroad
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-sky-300 to-sky-300/20" /> Delivered from Hosur worldwide
@@ -293,9 +289,9 @@ export function GlobalReach() {
           </div>
         </div>
 
-        {/* Supply chain: source countries and their brands, flowing into the Hosur hub */}
+        {/* Supply chain: source countries flowing into the Hosur hub */}
         <ul className="relative z-10 mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {SOURCE_BRANDS.map((s, i) => (
+          {SOURCES.map((s, i) => (
             <motion.li
               key={s.country}
               {...fadeUp(0.05 * i)}
@@ -318,16 +314,7 @@ export function GlobalReach() {
                 </span>
               </div>
               <div className="mt-5 flex flex-1 items-end gap-2.5">
-                {s.brands.map((b) => {
-                  const logo = logoFor(b);
-                  return logo?.logo ? (
-                    <span key={b} className="grid h-12 min-w-[5.5rem] place-items-center rounded-xl bg-white px-4 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.6)]">
-                      <img src={logo.logo} alt={b} loading="lazy" className={`w-auto max-w-[6.5rem] object-contain ${logo.square ? "h-8" : "h-6"}`} />
-                    </span>
-                  ) : (
-                    <span key={b} className="text-sm font-bold">{b}</span>
-                  );
-                })}
+                <span className="text-sm font-bold">{s.parts}</span>
               </div>
             </motion.li>
           ))}
@@ -482,50 +469,6 @@ export function ProcessTimeline() {
           </motion.li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-/* ───────────────────────── CLIENT MARQUEE (companies we supply) ───────────────────────── */
-// Two rows of client companies drifting in opposite directions. Each row's list is rendered twice
-// so the -50% CSS loop is seamless; hovering pauses it, and reduced motion stops it (styles.css).
-// Only clients with a logo file scroll here; text-only entries stay out until a logo is added.
-export function ClientMarquee() {
-  const withLogo = CLIENTS.filter((c) => c.logo);
-  const half = Math.ceil(withLogo.length / 2);
-  const rows = [withLogo.slice(0, half), withLogo.slice(half)];
-
-  return (
-    <section aria-labelledby="clients-heading" className="mt-24 sm:mt-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-col items-center text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Trusted across industries</span>
-          <h2 id="clients-heading" className="mt-3 max-w-2xl font-display text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-4xl">
-            {CLIENTS.length}+ companies keep their plants running with our parts.
-          </h2>
-        </div>
-      </div>
-
-      <div className="relative mt-10 space-y-3 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)] sm:space-y-4">
-        {rows.map((row, r) => (
-          <div key={r} className="group flex overflow-hidden">
-            <ul
-              className={`flex w-max shrink-0 gap-3 pr-3 group-hover:[animation-play-state:paused] sm:gap-4 sm:pr-4 ${r === 0 ? "marquee-track" : "marquee-track-reverse"}`}
-              style={{ animationDuration: `${row.length * 5}s` }}
-            >
-              {[...row, ...row].map((c, i) => (
-                <li
-                  key={`${c.name}-${i}`}
-                  aria-hidden={i >= row.length || undefined}
-                  className="flex h-16 shrink-0 items-center rounded-2xl border border-hairline bg-surface px-6 shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:h-20 sm:px-8"
-                >
-                  <ClientLogo client={c} withName />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

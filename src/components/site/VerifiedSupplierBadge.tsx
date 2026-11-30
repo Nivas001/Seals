@@ -124,7 +124,7 @@ export function VerifiedSupplierBadge() {
             <div>
               <span className="font-bold text-ink">Genuine Brands</span>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                SKF, FAG, INA and NTN bearings, sourced from their home countries.
+                Genuine bearings and spares, sourced in India and abroad.
               </p>
             </div>
           </div>

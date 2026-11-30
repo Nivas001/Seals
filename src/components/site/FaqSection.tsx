@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: "Are the parts genuine?",
-    a: "Yes. We supply genuine bearings from SKF, FAG, INA and NTN, certified elastomers and traceable stainless steel.",
+    a: "Yes. We supply genuine bearings, certified elastomers and traceable stainless steel.",
   },
   {
     q: "How do you ship, and do you export?",

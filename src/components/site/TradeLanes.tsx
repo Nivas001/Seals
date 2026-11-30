@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { DOT_STEP, WORLD_DOTS } from "@/data/worldDots";
 
 // Trade network drawn on a dot-matrix world map (land sampled from Natural Earth, public domain).
-// Amber lanes: parts sourced from the home countries of the brands we supply.
+// Amber lanes: countries we source parts from.
 // Blue lanes: deliveries from our Hosur head office to markets worldwide.
 // Lanes are illustrative. Travelling streaks use SVG animation, so they cost no JavaScript.
 const LAT0 = 80;
@@ -18,9 +18,9 @@ type Place = { name: string; x: number; y: number; label: LabelPos; sub?: string
 const HUB = { name: "Hosur", ...px(77.83, 12.74) };
 
 export const SOURCES: Place[] = [
-  { name: "Sweden", sub: "SKF", ...px(11.97, 57.7), label: "top" },
-  { name: "Germany", sub: "FAG · INA", ...px(10.2, 50.05), label: "left" },
-  { name: "Japan", sub: "NTN", ...px(135.5, 34.7), label: "top" },
+  { name: "Sweden", ...px(11.97, 57.7), label: "top" },
+  { name: "Germany", ...px(10.2, 50.05), label: "left" },
+  { name: "Japan", ...px(135.5, 34.7), label: "top" },
 ];
 
 export const MARKETS: Place[] = [

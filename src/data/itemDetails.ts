@@ -1352,12 +1352,12 @@ export const ITEM_SPECIFIC_DATA: Record<string, ItemSpecificData> = {
   // 7. BEARINGS (2 items)
   // ==========================================
   "Ball Bearings": {
-    tagline: "Deep groove, angular contact, and self-aligning ball bearings from SKF, FAG & NTN.",
+    tagline: "Deep groove, angular contact, and self-aligning ball bearings.",
     description:
-      "Premium rolling element ball bearings supplied from 100% genuine authorized manufacturer distributions including SKF, FAG, NTN, and INA. Engineered for electric motors, pumps, gearboxes, and high-speed industrial spindles.",
+      "Genuine rolling element ball bearings. Engineered for electric motors, pumps, gearboxes, and high-speed industrial spindles.",
     specs: [
       { label: "Bearing types", value: "Deep groove ball (6000/6200/6300), Angular contact (7200/7300), Self-aligning" },
-      { label: "Brands supplied", value: "SKF, FAG, NTN, INA, NSK — 100% genuine cold-chain verified stock" },
+      { label: "Supply", value: "Genuine stock, make confirmed with every quote" },
       { label: "Internal clearance", value: "CN (normal), C3 (motor/pump standard), C4 (high temp/vibration)" },
       { label: "Cage material", value: "Pressed steel (J), Machined brass (M), Polyamide resin (TVP/P)" },
       { label: "Sealing options", value: "Open, Dual metal shields (2Z/ZZ), Dual rubber contact seals (2RS/DDU)" },
