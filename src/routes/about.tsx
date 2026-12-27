@@ -9,9 +9,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Us — AARRKKAA International" },
-      { name: "description", content: "AARRKKAA International is an industrial trading company in Hosur, Tamil Nadu. We source genuine pumps, mechanical seals, bearings and spares from trusted sellers and supply plants worldwide at a lower cost." },
+      { name: "description", content: "AARRKKAA International is an industrial trading company headquartered in Hosur with a branch office in Marakanam, Tamil Nadu. We source genuine pumps, mechanical seals, bearings and spares from trusted sellers and supply plants worldwide at a lower cost." },
       { property: "og:title", content: "About AARRKKAA International" },
-      { property: "og:description", content: "Head office in Hosur, Tamil Nadu with service available globally — delivering quality parts with a timely approach." },
+      { property: "og:description", content: "Head office in Hosur and branch office in Marakanam, Tamil Nadu, with service available globally — delivering quality parts with a timely approach." },
     ],
   }),
   loader: async () => {

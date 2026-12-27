@@ -695,7 +695,7 @@ function Testimonials() {
 }
 
 /* ─── LOCAL SUPPLIER (who we are, where we serve — plain text for search engines and buyers) ─── */
-const SERVICE_AREAS = ["Hosur", "Krishnagiri", "Bengaluru", "Chennai", "Coimbatore", "Tamil Nadu", "Karnataka", "Across India", "Worldwide"];
+const SERVICE_AREAS = ["Hosur", "Marakanam", "Krishnagiri", "Bengaluru", "Chennai", "Coimbatore", "Tamil Nadu", "Karnataka", "Across India", "Worldwide"];
 
 function LocalSupplier() {
   return (
@@ -728,9 +728,14 @@ function LocalSupplier() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            Head office: {COMPANY.address.line1}, {COMPANY.address.line2}, {COMPANY.address.city}, {COMPANY.address.state} {COMPANY.address.pincode}.
-          </p>
+          <div className="mt-5 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+            <p>
+              Head office: {COMPANY.address.line1}, {COMPANY.address.line2}, {COMPANY.address.city}, {COMPANY.address.state} {COMPANY.address.pincode}.
+            </p>
+            <p>
+              Branch office: {COMPANY.locations[1].full}.
+            </p>
+          </div>
         </div>
       </Reveal>
     </section>
@@ -813,20 +818,26 @@ function CTABand() {
               <Mail className="h-5 w-5 shrink-0 self-end text-brass sm:self-auto" />
             </a>
             
-            {/* Address card - Mobile only */}
-            <div className="glass-strong col-span-2 flex flex-col items-start justify-between gap-3 rounded-2xl p-4 sm:hidden">
-              <div className="flex w-full items-start justify-between">
-                <div>
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Head Office</div>
-                  <div className="mt-1 font-display text-lg font-bold text-ink">Hosur, Tamil Nadu</div>
+            {/* Address cards - Mobile only */}
+            {COMPANY.locations.map((loc) => (
+              <div key={loc.id} className="glass-strong col-span-2 flex flex-col items-start justify-between gap-3 rounded-2xl p-4 sm:hidden">
+                <div className="flex w-full items-start justify-between">
+                  <div>
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{loc.label}</div>
+                    <div className="mt-1 font-display text-lg font-bold text-ink">{loc.heading}</div>
+                  </div>
+                  <MapPin className="h-5 w-5 shrink-0 text-brass" />
                 </div>
-                <MapPin className="h-5 w-5 shrink-0 text-brass" />
+                <p className="text-[13px] leading-relaxed text-ink/75">
+                  {loc.lines.map((line, idx) => (
+                    <span key={line}>
+                      {line}
+                      {idx < loc.lines.length - 1 && <br />}
+                    </span>
+                  ))}
+                </p>
               </div>
-              <p className="text-[13px] leading-relaxed text-ink/75">
-                {COMPANY.address.line1}, {COMPANY.address.line2},<br />
-                {COMPANY.address.city}, {COMPANY.address.state} — {COMPANY.address.pincode}
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </Reveal>

@@ -10,6 +10,7 @@ import {
   Instagram,
   MessageCircle,
   Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -25,6 +26,7 @@ import { sendContactEmail } from "@/lib/email";
 import { PhotoAttach, toAttachments, type Picked } from "@/components/contact/PhotoAttach";
 import { subscribeToNewsletter } from "@/lib/newsletter";
 import { getCategories, getContactInfo } from "@/lib/catalog";
+import { CATEGORIES, getOfficeLocations } from "@/data/catalog";
 
 type ContactSearch = {
   category?: string;
@@ -40,32 +42,36 @@ export const Route = createFileRoute("/contact")({
   }),
   head: () => ({
     meta: [
-      { title: "Contact AARRKKAA International — Seals, Pumps & Spares Supplier in Hosur" },
+      { title: "Contact AARRKKAA International — Seals, Pumps & Spares Supplier in Hosur & Marakanam" },
       {
         name: "description",
         content:
-          "Buy mechanical seals, pumps, bearings and industrial spares in Hosur, Tamil Nadu. Call +91 78069 36475 or send a spec, drawing or photo; we reply within one working day.",
+          "Buy mechanical seals, pumps, bearings and industrial spares in Hosur and Marakanam, Tamil Nadu. Call +91 78069 36475 or send a spec, drawing or photo; we reply within one working day.",
       },
       { property: "og:title", content: "Contact AARRKKAA International" },
       {
         property: "og:description",
         content:
-          "Corporate enquiries, product quotes and support for AARRKKAA International, Hosur.",
+          "Corporate enquiries, product quotes and support for AARRKKAA International (Hosur Head Office & Marakanam Branch Office).",
       },
     ],
   }),
   loader: async () => {
     const [categories, contactInfo] = await Promise.all([
-      getCategories(),
-      getContactInfo()
+      getCategories().catch(() => CATEGORIES),
+      getContactInfo().catch(() => null),
     ]);
-    return { categories, contactInfo };
+    return { categories: categories?.length ? categories : CATEGORIES, contactInfo };
   },
   component: ContactPage,
 });
 
 function ContactPage() {
   const { contactInfo } = Route.useLoaderData();
+  const locations = getOfficeLocations(contactInfo?.address);
+  const [activeMapId, setActiveMapId] = useState<string>(locations[0].id);
+  const activeMapLocation =
+    locations.find((loc) => loc.id === activeMapId) ?? locations[0];
 
   return (
     <div className="min-h-screen bg-background text-ink">
@@ -110,27 +116,55 @@ function ContactPage() {
         {/* Map */}
         <section className="mx-auto mt-16 max-w-7xl px-4 sm:mt-24 sm:px-8">
           <div className="overflow-hidden rounded-[1.75rem] border border-hairline bg-surface shadow-soft">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-8">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
-                  Location
+                  {activeMapLocation.label}
                 </div>
                 <div className="mt-1 font-display text-xl font-black tracking-tight text-ink">
-                  Hosur, Tamil Nadu
+                  {activeMapLocation.heading}
                 </div>
               </div>
-              <a
-                href="https://maps.google.com/?q=Arasanatti+Hosur+Tamil+Nadu+635126"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 hover:text-ink"
-              >
-                Open in Maps →
-              </a>
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  role="tablist"
+                  aria-label="Map location"
+                  className="inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full border border-hairline bg-background p-1"
+                >
+                  {locations.map((loc) => {
+                    const isActive = loc.id === activeMapLocation.id;
+                    return (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveMapId(loc.id)}
+                        className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                          isActive
+                            ? "bg-ink text-background shadow-2xs"
+                            : "text-ink/70 hover:text-ink"
+                        }`}
+                      >
+                        {loc.label} · {loc.shortCity}
+                      </button>
+                    );
+                  })}
+                </div>
+                <a
+                  href={activeMapLocation.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 hover:text-ink"
+                >
+                  Open in Maps →
+                </a>
+              </div>
             </div>
             <iframe
-              title="AARRKKAA International — Hosur head office map"
-              src="https://maps.google.com/maps?q=Arasanatti%20Hosur%20Tamil%20Nadu%20635126&t=&z=13&ie=UTF8&iwloc=&output=embed"
+              key={activeMapLocation.id}
+              title={`AARRKKAA International — ${activeMapLocation.shortCity} ${activeMapLocation.label.toLowerCase()} map`}
+              src={activeMapLocation.embedUrl}
               className="h-64 sm:h-80 w-full border-t border-hairline"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -203,7 +237,7 @@ function CorporateCard({ className, contactInfo }: { className?: string; contact
   const phones = contactInfo?.phones?.length ? contactInfo.phones : defaultPhones;
   const emails = contactInfo?.emails?.length ? contactInfo.emails : defaultEmails;
   const tagline = contactInfo?.tagline || "Integrated technology support";
-  const address = contactInfo?.address || { line1: "#3/334, 11C, Surya Nagar", line2: "5th Cross, Arasanatti", city: "Hosur", district: "Krishnagiri Dist.", state: "Tamil Nadu", pincode: "635 126" };
+  const locations = getOfficeLocations(contactInfo?.address);
 
   return (
     <CardShell eyebrow="Corporate" title="AARRKKAA INTERNATIONAL" className={className}>
@@ -237,11 +271,27 @@ function CorporateCard({ className, contactInfo }: { className?: string; contact
             ))}
           </div>
         </InfoRow>
-        <InfoRow icon={MapPin} label="Head office">
-          {address.line1}, {address.line2},<br />
-          {address.city}, {address.district},<br />
-          {address.state} — {address.pincode}
-        </InfoRow>
+        {locations.map((loc) => (
+          <InfoRow key={loc.id} icon={MapPin} label={loc.label}>
+            <div>
+              {loc.lines.map((line, idx) => (
+                <span key={line}>
+                  {line}
+                  {idx < loc.lines.length - 1 && <br />}
+                </span>
+              ))}
+            </div>
+            <a
+              href={loc.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1.5 inline-flex items-center gap-1 py-1 text-xs font-bold uppercase tracking-wider text-brass hover:underline"
+            >
+              <span>View on Google Maps</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </InfoRow>
+        ))}
         <InfoRow icon={Clock} label="Response time">
           Within 24 hours on business days.
         </InfoRow>

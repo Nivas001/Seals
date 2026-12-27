@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Mail, Phone, MapPin, FileDown, ArrowUpRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getCategories, getContactInfo } from "@/lib/catalog";
-import { CATEGORIES, COMPANY } from "@/data/catalog";
+import { CATEGORIES, COMPANY, getOfficeLocations } from "@/data/catalog";
 import { SEO_PAGES } from "@/data/seoPages";
 import { useEffect, useState } from "react";
 import { DownloadCatalog } from "@/components/site/DownloadCatalog";
@@ -31,7 +31,7 @@ export function Footer() {
   const contactInfo = mounted ? dbContactInfo : undefined;
   const phones = contactInfo?.phones?.length ? contactInfo.phones : COMPANY.phones;
   const emails = contactInfo?.emails?.length ? contactInfo.emails : COMPANY.emails;
-  const address = (contactInfo?.address as typeof COMPANY.address | undefined) || COMPANY.address;
+  const locations = getOfficeLocations(contactInfo?.address);
 
   return (
     <footer className="mt-24 relative overflow-hidden border-t border-hairline bg-surface">
@@ -180,14 +180,30 @@ export function Footer() {
                   <a href={`mailto:${e}`} className="inline-block min-w-0 break-all py-2 transition-colors hover:text-ink">{e}</a>
                 </li>
               ))}
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-                <span>
-                  {address.line1}, {address.line2},{" "}
-                  {address.city}, {address.state} —{" "}
-                  {address.pincode}
-                </span>
-              </li>
+              {locations.map((loc) => (
+                <li key={loc.id} className="flex items-start gap-2 pt-1">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brass">
+                      {loc.label}
+                    </div>
+                    <a
+                      href={loc.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group mt-0.5 block leading-relaxed transition-colors hover:text-ink"
+                    >
+                      {loc.lines.map((line, idx) => (
+                        <span key={line}>
+                          {line}
+                          {idx < loc.lines.length - 1 && " "}
+                        </span>
+                      ))}
+                      <ArrowUpRight className="ml-1 inline-block h-3.5 w-3.5 text-brass/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brass" />
+                    </a>
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -211,7 +227,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-center mt-8 gap-3 text-xs text-muted-foreground sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:border-t sm:border-hairline sm:pt-6">
           <p><Link to="/override" className="cursor-default hover:text-red-500/20 transition-colors duration-1000">©</Link> {new Date().getFullYear()} AARRKKAA International. All rights reserved.</p>
-          <p className="hidden sm:block">Head office in Hosur · Service available globally</p>
+          <p className="hidden sm:block">Head office in Hosur · Branch in Marakanam · Service available globally</p>
         </div>
       </div>
     </footer>

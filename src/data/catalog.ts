@@ -251,6 +251,64 @@ export const SECTORS = [
   { name: "Dye Manufacturing", desc: "Chemical-grade elastomers and rotary joints." },
 ];
 
+export type OfficeLocation = {
+  id: string;
+  label: string;
+  shortCity: string;
+  heading: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  district?: string;
+  state: string;
+  pincode: string;
+  country: string;
+  lines: string[];
+  full: string;
+  mapsUrl: string;
+  embedUrl: string;
+  coordinates: { lat: number; lng: number };
+};
+
+function buildAddressStrings(loc: {
+  line1: string;
+  line2?: string;
+  city: string;
+  district?: string;
+  state: string;
+  pincode: string;
+}) {
+  const streetParts = [loc.line1, loc.line2].filter(
+    (part): part is string => Boolean(part && part.trim()),
+  );
+  const lastStreet = streetParts[streetParts.length - 1];
+  const includeCity =
+    !lastStreet || lastStreet.toLowerCase() !== loc.city.toLowerCase();
+
+  const lineA = streetParts.join(", ");
+  const localityParts = [
+    ...(includeCity ? [loc.city] : []),
+    ...(loc.district ? [loc.district] : []),
+  ];
+  const statePin = `${loc.state} — ${loc.pincode}`;
+
+  const lines = localityParts.length
+    ? [`${lineA},`, `${localityParts.join(", ")},`, statePin]
+    : [`${lineA},`, statePin];
+
+  const fullParts = [
+    ...streetParts,
+    ...(includeCity ? [loc.city] : []),
+    ...(loc.district ? [loc.district] : []),
+    `${loc.state} ${loc.pincode}`,
+  ];
+
+  return {
+    lines,
+    full: fullParts.join(", "),
+  };
+}
+
 export const COMPANY = {
   name: "AARRKKAA INTERNATIONAL",
   tagline: "Integrated technology support",
@@ -267,4 +325,88 @@ export const COMPANY = {
     pincode: "635 126",
     country: "India",
   },
+  locations: [
+    {
+      id: "hosur",
+      label: "Head office",
+      shortCity: "Hosur",
+      heading: "Hosur, Tamil Nadu",
+      line1: "#3/334, 11C, Surya Nagar",
+      line2: "5th Cross, Arasanatti",
+      city: "Hosur",
+      district: "Krishnagiri Dist.",
+      state: "Tamil Nadu",
+      pincode: "635 126",
+      country: "India",
+      lines: [
+        "#3/334, 11C, Surya Nagar, 5th Cross, Arasanatti,",
+        "Hosur, Krishnagiri Dist.,",
+        "Tamil Nadu — 635 126",
+      ],
+      full: "#3/334, 11C, Surya Nagar, 5th Cross, Arasanatti, Hosur, Krishnagiri Dist., Tamil Nadu 635 126",
+      mapsUrl: "https://maps.google.com/?q=Arasanatti+Hosur+Tamil+Nadu+635126",
+      embedUrl:
+        "https://maps.google.com/maps?q=Arasanatti%20Hosur%20Tamil%20Nadu%20635126&t=&z=13&ie=UTF8&iwloc=&output=embed",
+      coordinates: { lat: 12.7232, lng: 77.8202 },
+    },
+    {
+      id: "marakanam",
+      label: "Branch office",
+      shortCity: "Marakanam",
+      heading: "Marakanam, Tamil Nadu",
+      line1: "Murukkeri",
+      line2: "Marakanam",
+      city: "Marakanam",
+      district: "Villupuram Dist.",
+      state: "Tamil Nadu",
+      pincode: "604 301",
+      country: "India",
+      lines: [
+        "Murukkeri, Marakanam,",
+        "Villupuram Dist., Tamil Nadu — 604 301",
+      ],
+      full: "Murukkeri, Marakanam, Villupuram Dist., Tamil Nadu 604 301",
+      mapsUrl: "https://maps.app.goo.gl/MRhMwabqp6nHURfo9?g_st=aw",
+      embedUrl:
+        "https://maps.google.com/maps?q=12.2157518,79.8221903&z=15&output=embed",
+      coordinates: { lat: 12.2157518, lng: 79.8221903 },
+    },
+  ] satisfies OfficeLocation[],
 };
+
+export function getOfficeLocations(dbAddress?: unknown): OfficeLocation[] {
+  const defaults = COMPANY.locations;
+  if (!dbAddress || typeof dbAddress !== "object") {
+    return defaults;
+  }
+
+  const raw = dbAddress as Record<string, unknown>;
+  const hqDefault = defaults[0];
+  const line1 = typeof raw.line1 === "string" && raw.line1.trim() ? raw.line1.trim() : hqDefault.line1;
+  const line2 = typeof raw.line2 === "string" ? raw.line2.trim() : hqDefault.line2;
+  const city = typeof raw.city === "string" && raw.city.trim() ? raw.city.trim() : hqDefault.city;
+  const district = typeof raw.district === "string" ? raw.district.trim() : hqDefault.district;
+  const state = typeof raw.state === "string" && raw.state.trim() ? raw.state.trim() : hqDefault.state;
+  const pincode = typeof raw.pincode === "string" && raw.pincode.trim() ? raw.pincode.trim() : hqDefault.pincode;
+  const country = typeof raw.country === "string" && raw.country.trim() ? raw.country.trim() : hqDefault.country;
+  const formatted = buildAddressStrings({ line1, line2, city, district, state, pincode });
+
+  const hq: OfficeLocation = {
+    ...hqDefault,
+    shortCity: city,
+    heading: `${city}, ${state}`,
+    line1,
+    line2,
+    city,
+    district,
+    state,
+    pincode,
+    country,
+    lines: formatted.lines,
+    full: formatted.full,
+    mapsUrl: typeof raw.mapsUrl === "string" && raw.mapsUrl.trim() ? raw.mapsUrl.trim() : hqDefault.mapsUrl,
+    embedUrl: typeof raw.embedUrl === "string" && raw.embedUrl.trim() ? raw.embedUrl.trim() : hqDefault.embedUrl,
+  };
+
+  return [hq, ...defaults.slice(1)];
+}
