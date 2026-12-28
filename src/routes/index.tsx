@@ -733,7 +733,7 @@ function LocalSupplier() {
               Head office: {COMPANY.address.line1}, {COMPANY.address.line2}, {COMPANY.address.city}, {COMPANY.address.state} {COMPANY.address.pincode}.
             </p>
             <p>
-              Branch office: {COMPANY.locations[1].full}.
+              {COMPANY.locations[1].label}: {COMPANY.locations[1].full}.
             </p>
           </div>
         </div>

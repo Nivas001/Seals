@@ -486,7 +486,7 @@ export function AIChatbot() {
                         </a>
                         <div className="flex items-start gap-2 rounded-xl bg-surface/60 p-2 text-[11px] text-muted-foreground border border-hairline/60">
                           <MapPin className="h-3.5 w-3.5 text-brass shrink-0 mt-0.5" />
-                          <span>Hosur (HQ) &amp; Marakanam (Branch), Tamil Nadu — Service available globally</span>
+                          <span>Hosur (HQ) &amp; Marakanam (Branch &amp; Manufacturing), Tamil Nadu — Service available globally</span>
                         </div>
                         <Link
                           to="/contact"

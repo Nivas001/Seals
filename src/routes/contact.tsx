@@ -52,7 +52,7 @@ export const Route = createFileRoute("/contact")({
       {
         property: "og:description",
         content:
-          "Corporate enquiries, product quotes and support for AARRKKAA International (Hosur Head Office & Marakanam Branch Office).",
+          "Corporate enquiries, product quotes and support for AARRKKAA International (Hosur Head Office & Marakanam Branch Office & Manufacturing Unit).",
       },
     ],
   }),
