@@ -10,20 +10,27 @@ datasource db {
 }
 
 model Inquiry {
-  id        String   @id @default(uuid())
-  name      String
-  email     String
-  category  String?
-  subject   String
-  message   String
-  status    String   @default("Active")
-  createdAt DateTime @default(now())
+  notes        String    @default("")
+  followUp     DateTime?
+  notification String    @default("Legacy")
+  files        Json?
+  submissionId String?   @unique
+  id           String    @id @default(uuid())
+  name         String
+  email        String
+  category     String?
+  subject      String
+  message      String
+  status       String    @default("Active")
+  createdAt    DateTime  @default(now())
 }
 
 model Subscriber {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  unsubscribedAt DateTime?
+  optOut         String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String    @id @default(uuid())
+  email          String    @unique
+  createdAt      DateTime  @default(now())
 }
 
 model Category {
@@ -110,8 +117,8 @@ model VercelTrafficLog {
 }
 
 model Industry {
-  id           String    @id @default(uuid())
-  slug         String    @unique
+  id           String   @id @default(uuid())
+  slug         String   @unique
   name         String
   tagline      String
   desc         String
@@ -120,7 +127,47 @@ model Industry {
   compliance   String?
   applications String[]
   products     Json?
-  priority     Int       @default(0)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  priority     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Campaign {
+  id          String     @id @default(uuid())
+  subject     String
+  body        String
+  url         String?
+  scheduledAt DateTime?
+  status      String     @default("Draft")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deliveries  Delivery[]
+
+  @@index([status, scheduledAt])
+}
+
+model Delivery {
+  id           String    @id @default(uuid())
+  campaignId   String
+  campaign     Campaign  @relation(fields: [campaignId], references: [id])
+  subscriberId String
+  status       String    @default("Pending")
+  attempts     Int       @default(0)
+  lastAttempt  DateTime?
+  providerId   String?   @unique
+  sentAt       DateTime?
+
+  @@unique([campaignId, subscriberId])
+  @@index([status, lastAttempt])
+}
+
+model AdminActivity {
+  id        String   @id @default(uuid())
+  action    String
+  createdAt DateTime @default(now())
+}
+
+model AdminAccess {
+  email String @id
+  createdAt DateTime @default(now())
 }

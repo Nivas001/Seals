@@ -1,3 +1,4 @@
+import {dispatch} from "./lib/mailer.server";
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -46,6 +47,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
+  async scheduled(_event, env) { await runWithDb(env.DATABASE_URL,dispatch); },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname === "aarrkkaa.com") {

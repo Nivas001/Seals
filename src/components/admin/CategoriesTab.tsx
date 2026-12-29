@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -83,11 +83,7 @@ export function CategoriesTab({ categories, token, onUpdate }: { categories: any
   const [busy, setBusy] = useState(false);
   const [activeCategories, setActiveCategories] = useState(categories);
 
-  import("react").then((React) => {
-    React.useEffect(() => {
-      setActiveCategories(categories);
-    }, [categories]);
-  });
+  useEffect(() => {setActiveCategories(categories)}, [categories]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

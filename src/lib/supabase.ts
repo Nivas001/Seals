@@ -1,22 +1,32 @@
-import { createBrowserClient } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient as supabase, type SupabaseClient } from "@supabase/supabase-js";
 
-// Helper for client components
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Admin routes render a signed-out shell on the server. Only the browser owns
+// the refresh token. Server functions verify the supplied access token independently.
+let browser: SupabaseClient | undefined;
+const timedFetch: typeof fetch = (input, init) =>
+  fetch(input, {
+    ...init,
+    signal: init?.signal
+      ? AbortSignal.any([init.signal, AbortSignal.timeout(12000)])
+      : AbortSignal.timeout(12000),
+  });
 export function createClient() {
-  const url = import.meta.env.VITE_SUPABASE_URL || (typeof process !== "undefined" ? process.env.VITE_SUPABASE_URL : "");
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY || (typeof process !== "undefined" ? process.env.VITE_SUPABASE_ANON_KEY : "");
-  
-  if (!url || !key) {
-    console.warn("Missing Supabase Env Keys");
-  }
-
-  return createBrowserClient(url || "missing-url", key || "missing-key");
+  if (typeof window === "undefined") throw Error("Browser session required.");
+  return (browser ??= supabase(url, key, {
+    auth: {
+      storageKey: "arka-admin-v2",
+      flowType: "pkce",
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+    global: { fetch: timedFetch },
+  }));
 }
-
-// Helper for TanStack server functions (using standard supabase-js)
 export function createServerSupabase() {
-  const url = import.meta.env.VITE_SUPABASE_URL || (typeof process !== "undefined" ? process.env.VITE_SUPABASE_URL : "");
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY || (typeof process !== "undefined" ? process.env.VITE_SUPABASE_ANON_KEY : "");
-
-  return createSupabaseClient(url || "missing-url", key || "missing-key");
+  return supabase(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: timedFetch },
+  });
 }

@@ -253,7 +253,7 @@ export function IndustriesTab({ industries, session, onUpdate }: IndustriesTabPr
                 <input
                   type="file"
                   accept="image/*"
-                  ref={(el) => (fileInputRefs.current[itemKey] = el)}
+                  ref={(el) => {fileInputRefs.current[itemKey] = el}}
                   onChange={(e) => handleFileChange(e, itemKey)}
                   className="hidden"
                 />

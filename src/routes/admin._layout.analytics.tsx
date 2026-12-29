@@ -1,153 +1,179 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { getVercelAnalytics } from "@/lib/admin";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useReducedMotion } from "framer-motion";
+import {
+  LineChart,
+  Line,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Legend,
+} from "recharts";
+import { getTrafficAnalytics } from "@/lib/admin";
 import { useAdminSession } from "@/components/admin/AdminContext";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { Eye, MapPin, Laptop, Link2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/_layout/analytics")({
-  component: AdminAnalyticsPage,
-  head: () => ({ meta: [{ title: "Analytics — Admin" }] }),
+  component: Analytics,
+  head: () => ({ meta: [{ title: "Analytics · AARRKKAA" }] }),
 });
-
-function AdminAnalyticsPage() {
+function Analytics() {
   const { session } = useAdminSession();
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getVercelAnalytics({ data: { token: session.access_token } })
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
+  const [days, setDays] = useState(30);
+  const reduce = useReducedMotion();
+  const { data, isPending, refetch } = useQuery({
+    queryKey: ["public-traffic", session.user.id, days],
+    queryFn: () => getTrafficAnalytics({ data: { token: session.access_token, days } }),
+    staleTime: 60000,
+    retry: 1,
+  });
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Analytics</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Monitor traffic and user behavior across the platform.</p>
+    <div className="stack">
+      <div className="row flex-wrap">
+        <div>
+          <h1>Website traffic</h1>
+          <p className="muted">Public pages · Includes today · India time</p>
+        </div>
+        <div className="switch">
+          {[7, 30, 90].map((n) => (
+            <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>
+              {n} days
+            </button>
+          ))}
+        </div>
       </div>
-
-      <div className="space-y-8">
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-foreground">Vercel Traffic Analytics</h2>
-            <span className="px-3 py-1 bg-blue-500/10 text-blue-500 text-[10px] font-bold uppercase tracking-widest rounded-full">Live Data</span>
-          </div>
-          
-          {loading ? (
-            <div className="h-64 rounded-2xl bg-muted animate-pulse" />
-          ) : !data ? (
-            <div className="rounded-2xl border border-border bg-surface p-12 text-center text-muted-foreground">
-              Failed to load analytics data
+      <div className="stack">
+        {isPending ? (
+          <p role="status">Loading page views…</p>
+        ) : !data ? (
+          <p role="alert">
+            Traffic unavailable.{" "}
+            <button className="pill" onClick={() => refetch()}>
+              Retry
+            </button>
+          </p>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                [
+                  "Est. page views",
+                  data.totalViews,
+                  "Previous " + days + " days · " + data.previous,
+                ],
+                ["Today", data.chartData.at(-1)?.Views ?? 0, "Likely bots excluded"],
+                ["Likely automated", data.botViews, "Based on browser identity"],
+                ["All page views", data.totalViews + data.botViews, "Includes automation"],
+              ].map(([label, value, hint]) => (
+                <section key={label} className="glass pad stack">
+                  <h3>{label}</h3>
+                  <strong className="number">{value.toLocaleString("en-IN")}</strong>
+                  <small className="muted">{hint}</small>
+                </section>
+              ))}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              
-              {/* Traffic Chart */}
-              <div className="lg:col-span-2 rounded-2xl border border-border bg-surface p-6 shadow-sm">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-10 w-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
-                    <Eye className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">Total Views</h3>
-                    <p className="text-2xl font-black">{data.totalViews}</p>
-                  </div>
-                </div>
-                
-                <div className="h-[250px] w-full">
-                  {data.chartData?.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={data.chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.2} />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-muted-foreground)' }} dy={10} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-muted-foreground)' }} />
-                        <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--color-border)', background: 'var(--color-background)' }} />
-                        <Line type="monotone" dataKey="Views" stroke="#3b82f6" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground text-sm">No traffic data yet</div>
-                  )}
-                </div>
+            <section className="glass pad stack min-w-0">
+              <h2>Daily page views</h2>
+              <div className="h-64 min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data.chartData} margin={{ left: -20, right: 10, top: 10 }}>
+                    <CartesianGrid vertical={false} stroke="currentColor" opacity={0.12} />
+                    <XAxis
+                      dataKey="name"
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={24}
+                      fontSize={11}
+                      stroke="currentColor"
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
+                      fontSize={11}
+                      stroke="currentColor"
+                    />
+                    <Tooltip
+                      contentStyle={{ borderRadius: 14, color: "#162232", background: "#fff" }}
+                    />
+                    <Legend />
+                    <Line
+                      name="Est. page views"
+                      dataKey="Views"
+                      stroke="#138978"
+                      strokeWidth={3}
+                      dot={false}
+                      isAnimationActive={!reduce}
+                    />
+                    <Line
+                      name="Likely automated"
+                      dataKey="Automated"
+                      stroke="#be7338"
+                      strokeWidth={2}
+                      strokeDasharray="5 4"
+                      dot={false}
+                      isAnimationActive={!reduce}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
-
-              {/* Top Pages */}
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm flex flex-col">
-                <div className="flex items-center gap-2 mb-4">
-                  <Link2 className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="text-sm font-bold text-foreground">Top Pages</h3>
-                </div>
-                <div className="flex-1 overflow-y-auto space-y-3">
-                  {data.topPages?.length > 0 ? data.topPages.map((page: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-muted-foreground truncate pr-4">{page.name}</span>
-                      <span className="text-sm font-bold text-foreground shrink-0">{page.views}</span>
-                    </div>
-                  )) : (
-                    <div className="text-sm text-muted-foreground">No data</div>
-                  )}
-                </div>
-              </div>
-
-              {/* Countries */}
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="text-sm font-bold text-foreground">Top Countries</h3>
-                </div>
-                <div className="space-y-4">
-                  {data.topCountries?.length > 0 ? data.topCountries.map((country: any, i: number) => (
-                    <div key={i}>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-sm font-medium text-muted-foreground truncate">{country.name}</span>
-                        <span className="text-sm font-bold text-foreground">{country.views}</span>
+              <p className="muted text-sm">
+                Each visible page load or navigation can count again. Tracking requires JavaScript.
+                Bot filtering is approximate and the same person may account for several views.
+              </p>
+            </section>
+            <h2>Where estimated views came from</h2>
+            <div className="grid md:grid-cols-2 gap-4">
+              {["Pages", "Referring sites", "Countries", "Operating systems"].map((title) => {
+                const rows = data.groups.filter((g) => g.dimension === title);
+                return (
+                  <section className="glass pad stack min-w-0" key={title}>
+                    <h3>{title}</h3>
+                    {!rows.length && <p className="muted">No views in this period.</p>}
+                    {rows.map(({ name, views }) => (
+                      <div key={name}>
+                        <div className="flex gap-3 justify-between text-sm">
+                          <span className="truncate" title={name}>
+                            {name}
+                          </span>
+                          <b>{views}</b>
+                        </div>
+                        <div className="mt-2 rounded-full bg-slate-400/15 h-1.5">
+                          <div
+                            className="rounded-full bg-teal-600 h-full"
+                            style={{ width: (100 * views) / Math.max(1, data.totalViews) + "%" }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(country.views / data.totalViews) * 100}%` }} />
-                      </div>
-                    </div>
-                  )) : (
-                    <div className="text-sm text-muted-foreground">No data</div>
-                  )}
-                </div>
-              </div>
-
-              {/* OS / Devices */}
-              <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Laptop className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="text-sm font-bold text-foreground">Operating Systems</h3>
-                </div>
-                <div className="space-y-4">
-                  {data.topOs?.length > 0 ? data.topOs.map((os: any, i: number) => (
-                    <div key={i}>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-sm font-medium text-muted-foreground truncate">{os.name}</span>
-                        <span className="text-sm font-bold text-foreground">{os.views}</span>
-                      </div>
-                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-amber-500 rounded-full" style={{ width: `${(os.views / data.totalViews) * 100}%` }} />
-                      </div>
-                    </div>
-                  )) : (
-                    <div className="text-sm text-muted-foreground">No data</div>
-                  )}
-                </div>
-              </div>
-
+                    ))}
+                  </section>
+                );
+              })}
             </div>
-          )}
-        </section>
-
+            <p className="muted text-sm">
+              A referral can remain the same across several pages. To see how often the site
+              appeared in Google results, open{" "}
+              <a
+                className="underline"
+                target="_blank"
+                rel="noreferrer"
+                href="https://search.google.com/search-console/performance/search-analytics"
+              >
+                Search Console
+              </a>
+              .
+            </p>
+          </>
+        )}
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-foreground">Datadog Overview</h2>
           </div>
           <div className="rounded-2xl border border-border bg-surface overflow-hidden shadow-sm h-[600px] xl:h-[800px]">
-            <iframe 
+            <iframe
+              loading="lazy"
               src="https://p.us5.datadoghq.com/sb/4de922cb-7df5-11f1-9ddf-fa7143159411-eadfd38513c3cb9351d3c652f831798a"
               className="w-full h-full border-0"
               title="Datadog Analytics Dashboard"

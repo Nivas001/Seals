@@ -20,7 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-export const COLUMNS = ['Active', 'In Progress', 'Completed'];
+export const COLUMNS = ['Active','In Progress','Quoted','Follow-up','Completed','Lost'] as const;
 
 function SortableInquiryCard({ inquiry, onStatusChange }: { inquiry: any, onStatusChange: (id: string, newStatus: string) => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: inquiry.id });
@@ -108,8 +108,8 @@ export function InquiriesKanban({ inquiries, onStatusChange }: { inquiries: any[
     
     if (activeId === overId) return;
 
-    const isActiveColumn = COLUMNS.includes(activeId as string);
-    const isOverColumn = COLUMNS.includes(overId as string);
+    const isActiveColumn = COLUMNS.some(c=>c===activeId);
+    const isOverColumn = COLUMNS.some(c=>c===overId);
 
     if (!isActiveColumn && !isOverColumn) {
       const activeItem = items.find(i => i.id === activeId);

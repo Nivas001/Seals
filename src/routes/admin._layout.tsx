@@ -1,208 +1,309 @@
-import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAlerts } from "@/lib/campaigns";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useState, useEffect, useRef } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase";
+import { verifyAdmin, getInquiries, getAdminProducts } from "@/lib/admin";
 import { AdminContext } from "@/components/admin/AdminContext";
-import { ArkaLogo } from "@/components/ui/ArkaLogo";
 import {
   LayoutDashboard,
+  ChartNoAxesCombined,
+  Inbox,
   Package,
-  FolderOpen,
-  MessageCircle,
-  Mail,
-  Image,
-  PhoneCall,
+  Layers,
   Factory,
-  LogOut,
-  BarChart,
-  Menu,
-  X,
-  Home,
-  ChevronRight,
+  Image,
+  Contact,
+  Users,
+  Send,
+  Settings2,
   Sun,
   Moon,
+  Search,
+  Menu,
+  LogOut,
+  X,
+  ArrowUpRight,
+  Bell,
 } from "lucide-react";
-
-export const Route = createFileRoute("/admin/_layout")({
-  component: AdminLayoutShell,
-});
-
-const NAV_ITEMS = [
-  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/analytics", label: "Analytics", icon: BarChart },
-  { to: "/admin/products", label: "Products", icon: Package },
-  { to: "/admin/categories", label: "Categories", icon: FolderOpen },
-  { to: "/admin/industries", label: "Industries", icon: Factory },
-  { to: "/admin/inquiries", label: "Inquiries", icon: MessageCircle },
-  { to: "/admin/subscribers", label: "Subscribers", icon: Mail },
-  { to: "/admin/hero", label: "Hero Carousel", icon: Image },
-  { to: "/admin/contact", label: "Contact Info", icon: PhoneCall },
-];
-
-function AdminLayoutShell() {
-  const [session, setSession] = useState<any>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  
-  // Theme state
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const supabase = createClient();
-
+import { useAppearance } from "@/components/admin/Appearance";
+export const Route = createFileRoute("/admin/_layout")({ component: Shell });
+const nav = [
+  ["Overview", "dashboard", LayoutDashboard],
+  ["Inquiries", "inquiries", Inbox],
+  ["Products", "products", Package],
+  ["Newsletter", "newsletter", Send],
+  ["Analytics", "analytics", ChartNoAxesCombined],
+  ["Subscribers", "subscribers", Users],
+  ["Categories", "categories", Layers],
+  ["Industries", "industries", Factory],
+  ["Hero carousel", "hero", Image],
+  ["Contact info", "contact", Contact],
+  ["Settings", "settings", Settings2],
+] as const;
+function Shell() {
+  const [session, setSession] = useState<Session | null>(null),
+    [error, setError] = useState(""),
+    [panel, open] = useState(""),
+    [query, search] = useState(""),
+    [matches, setMatches] = useState<{ label: string; path: string }[]>([]);
+  const { prefs, change } = useAppearance(),
+    path = useRouterState({ select: (s) => s.location.pathname });
+  const alerts = useQuery({
+    queryKey: ["alerts", session?.user.id],
+    queryFn: () => getAlerts({ data: { token: session!.access_token } }),
+    enabled: !!session && panel === "Activity",
+    staleTime: 0,
+    retry: 1,
+  });
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    // Load theme preference
-    const savedTheme = localStorage.getItem("adminTheme");
-    if (savedTheme !== null) {
-      setIsDarkMode(savedTheme === "dark");
+    let alive = true,
+      version = 0,
+      denied = false;
+    const auth = createClient().auth;
+    const timer = setTimeout(
+      () => setError("The session check timed out. Check your connection and retry."),
+      15000,
+    );
+    const { data } = auth.onAuthStateChange((event, s) => {
+      const n = ++version;
+      if (!s && event === "SIGNED_OUT") {
+        location.replace(denied ? "/admin?denied=1" : "/admin");
+        return;
+      }
+      if (!s) {
+        location.replace("/admin?expired=1");
+        return;
+      }
+      if (event === "PASSWORD_RECOVERY") {
+        location.replace("/admin?recovery=1");
+        return;
+      }
+      verifyAdmin({ data: { token: s.access_token } })
+        .then(async ({ ok }) => {
+          if (alive && n === version) {
+            if (!ok) {
+              denied = true;
+              clearTimeout(timer);
+              setSession(null);
+              await auth.signOut({ scope: "local" });
+              location.replace("/admin?denied=1");
+              return;
+            }
+            clearTimeout(timer);
+            setSession(s);
+            setError("");
+          }
+        })
+        .catch(() => {
+          if (alive && n === version) {
+            clearTimeout(timer);
+            setSession(null);
+            setError(
+              "Could not verify administrator access. Retry or sign in with the administrator account.",
+            );
+          }
+        });
+    });
+    function keys(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        open("Search");
+      }
     }
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setAuthLoading(false);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-    return () => subscription.unsubscribe();
+    window.addEventListener("keydown", keys);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      data.subscription.unsubscribe();
+      window.removeEventListener("keydown", keys);
+    };
   }, []);
-
-  const toggleTheme = () => {
-    const newValue = !isDarkMode;
-    setIsDarkMode(newValue);
-    localStorage.setItem("adminTheme", newValue ? "dark" : "light");
+  useEffect(() => {
+    open("");
+    search("");
+  }, [path]);
+  useEffect(() => {
+    if (panel) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [panel]);
+  useEffect(() => {
+    if (!session || panel !== "Search" || query.length < 2) return;
+    let active = true;
+    const t = setTimeout(async () => {
+      const data = { token: session.access_token };
+      const results = await Promise.allSettled([
+        getInquiries({ data }),
+        getAdminProducts({ data }),
+      ]);
+      const [a, b] = results;
+      const list = [
+        ...(a.status === "fulfilled"
+          ? a.value.map((i) => ({ label: i.name + " · " + i.subject, path: "inquiries" }))
+          : []),
+        ...(b.status === "fulfilled"
+          ? [
+              ...b.value.products.map((i) => ({ label: i.name, path: "products" })),
+              ...b.value.categories.map((i) => ({ label: i.name, path: "products" })),
+            ]
+          : []),
+      ];
+      if (active)
+        setMatches(
+          list.filter((i) => i.label.toLowerCase().includes(query.toLowerCase())).slice(0, 8),
+        );
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
+  }, [session, panel, query]);
+  const logout = async () => {
+    await createClient().auth.signOut({ scope: "local" });
+    location.replace("/admin");
   };
-
-  const onLogout = () => supabase.auth.signOut();
-
-  if (authLoading) {
+  if (!session)
     return (
-      <div className={`min-h-screen ${isDarkMode ? 'bg-zinc-950' : 'bg-background'} flex items-center justify-center`}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Authenticating</span>
-        </div>
+      <div className="login">
+        <section className="glass pad">
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              <button className="action" onClick={() => location.reload()}>
+                Retry
+              </button>{" "}
+              <button className="pill" onClick={logout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            "Checking your session…"
+          )}
+        </section>
       </div>
     );
-  }
-
-  if (!session) {
-    // Redirect to login
-    if (typeof window !== "undefined") window.location.href = "/admin";
-    return null;
-  }
-
-  const activeLabel = NAV_ITEMS.find(n => pathname.startsWith(n.to))?.label ?? "Admin";
-
+  const links = nav.map(([name, slug, Icon]) => (
+    <Link
+      key={slug}
+      onClick={() => open("")}
+      title={name}
+      aria-label={name}
+      to={`/admin/${slug}`}
+      activeProps={{ className: "selected" }}
+    >
+      <Icon size={17} />
+      <span>{name}</span>
+    </Link>
+  ));
   return (
-    <AdminContext.Provider value={{ session, onLogout }}>
-      <div className={`${isDarkMode ? 'admin-theme ' : ''}min-h-screen bg-background text-foreground flex transition-colors duration-300`}>
-        {/* ── Mobile Overlay ── */}
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 z-30 bg-black/60 lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
-        {/* ── Sidebar ── */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-surface border-r border-border transition-transform duration-300 ease-out lg:translate-x-0 ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:sticky lg:top-0 lg:h-screen`}
-        >
-          {/* Logo area */}
-          <div className="flex h-16 items-center gap-3 px-5 border-b border-border shrink-0">
-            <img src="/images/admin_logo.png" className="w-8 h-8 object-contain" alt="Admin Logo" />
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">AARRKKAA</div>
-              <div className="text-xs font-bold text-foreground">Admin Panel</div>
-            </div>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="ml-auto lg:hidden flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-              const isActive = pathname.startsWith(to);
-              return (
-                <Link
-                  key={to}
-                  to={to}
-                  onClick={() => setSidebarOpen(false)}
-                  className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
-                    isActive
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
-                  {label}
-                  {isActive && <ChevronRight className="ml-auto h-3 w-3 text-primary/60" />}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Bottom area */}
-          <div className="shrink-0 border-t border-border p-3 space-y-1">
-            <button
-              onClick={toggleTheme}
-              className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                {isDarkMode ? <Moon className="h-4 w-4 shrink-0" /> : <Sun className="h-4 w-4 shrink-0" />}
-                Theme
-              </div>
-              <div className="flex h-5 w-8 items-center rounded-full bg-muted-foreground/30 p-0.5 transition-colors">
-                <div className={`h-4 w-4 rounded-full bg-foreground transition-transform ${isDarkMode ? "translate-x-3" : "translate-x-0"}`} />
-              </div>
-            </button>
-            <div className="h-px w-full bg-border my-1" />
-            <Link
-              to="/"
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <Home className="h-4 w-4 shrink-0" />
-              Back to Site
-            </Link>
-            <button
-              onClick={onLogout}
-              className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-            >
-              <LogOut className="h-4 w-4 shrink-0" />
-              Sign Out
-            </button>
-          </div>
-        </aside>
-
-        {/* ── Main Content ── */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Top bar */}
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-border bg-background/80 backdrop-blur-md px-4 sm:px-6 transition-colors duration-300">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden flex items-center justify-center h-11 w-11 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="flex-1">
-              <h1 className="text-sm font-bold text-foreground tracking-tight">{activeLabel}</h1>
-            </div>
-            <div className="hidden sm:block max-w-[14rem] truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {session.user?.email}
-            </div>
-          </header>
-
-          {/* Page content */}
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+    <AdminContext.Provider value={{ session, onLogout: logout }}>
+      <div className="workspace">
+        <header className="glass top">
+          <button className="round" aria-label="All sections" onClick={() => open("Menu")}>
+            <Menu size={18} />
+          </button>
+          <a className="brand" href="/admin/dashboard">
+            <img src="/logo-mark.png" alt="" />{" "}
+            <span>
+              AARRKKAA<small>Workspace</small>
+            </span>
+          </a>
+          <button className="find" onClick={() => open("Search")}>
+            <Search size={16} />
+            <span>Search workspace</span>
+            <kbd>⌘ K</kbd>
+          </button>
+          <button
+            className="round"
+            aria-label="Change theme"
+            onClick={() => change({ dark: !prefs.dark })}
+          >
+            {prefs.dark ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <button className="round" aria-label="Notifications" onClick={() => open("Activity")}>
+            <Bell size={17} />
+          </button>
+          <button className="round avatar" aria-label="Account" onClick={() => open("Account")}>
+            {session.user.email?.[0]?.toUpperCase()}
+          </button>
+        </header>
+        <nav className="glass rail">{links.slice(4)}</nav>
+        <main className="glass desk">
+          <div className="entrance" key={path}>
+            {["products", "categories", "contact"].includes(path.split("/").pop() || "") && (
+              <h1 className="mb-6">{nav.find((n) => path.endsWith("/" + n[1]))?.[0]}</h1>
+            )}
             <Outlet />
-          </main>
-        </div>
+          </div>
+        </main>
+        <nav className="glass dock">{links.slice(0, 4)}</nav>
+        <dialog className="glass panel" ref={dialog} onClose={() => open("")}>
+          <div className="row">
+            <h2>{panel}</h2>
+            <button className="round" aria-label="Close" onClick={() => open("")}>
+              <X size={17} />
+            </button>
+          </div>
+          {panel === "Search" && (
+            <input
+              autoFocus
+              placeholder="Find a page, inquiry or product"
+              value={query}
+              onChange={(e) => {
+                search(e.target.value);
+                setMatches([]);
+              }}
+            />
+          )}
+          {panel === "Account" ? (
+            <p>{session.user.email}</p>
+          ) : panel === "Activity" ? (
+            <>
+              {alerts.data ? (
+                <>
+                  <p>
+                    {alerts.data.active} new inquiries · {alerts.data.due} follow-ups due
+                  </p>
+                  <p>{alerts.data.failed} failed inquiry notifications</p>
+                  {links[1]}
+                  <p>
+                    {alerts.data.pending} scheduled campaigns · {alerts.data.waiting} need attention
+                  </p>
+                  {links[3]}
+                </>
+              ) : (
+                <p>{alerts.isError ? "Could not check for alerts." : "Checking activity…"}</p>
+              )}
+            </>
+          ) : (
+            <>
+              {links.filter(
+                (_, i) =>
+                  panel !== "Search" || nav[i][0].toLowerCase().includes(query.toLowerCase()),
+              )}
+              {panel === "Search" &&
+                matches.map((m, i) => (
+                  <a
+                    key={i}
+                    href={"/admin/" + m.path + "?q=" + encodeURIComponent(m.label.split(" · ")[0])}
+                  >
+                    {m.label}
+                    <ArrowUpRight size={14} />
+                  </a>
+                ))}
+            </>
+          )}
+          <a href="/">
+            <ArrowUpRight size={16} />
+            Open website
+          </a>
+          <button className="pill" onClick={logout}>
+            <LogOut size={16} />
+            Sign out
+          </button>
+        </dialog>
       </div>
     </AdminContext.Provider>
   );

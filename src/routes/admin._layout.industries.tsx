@@ -15,15 +15,16 @@ function AdminIndustriesPage() {
   const [industries, setIndustries] = useState<IndustrySector[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
   const fetchData = () => {
+    setFailed(false);
     setLoading(true);
     getAdminIndustries({ data: { token: session.access_token } })
       .then((data: any) => {
         setIndustries(data || []);
       })
-      .catch((err) => {
-        console.error(err);
-      })
+
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -31,11 +32,22 @@ function AdminIndustriesPage() {
     fetchData();
   }, []);
 
+  if (failed)
+    return (
+      <div className="glass pad" role="alert">
+        Unable to load this section.{" "}
+        <button className="action" onClick={fetchData}>
+          Retry
+        </button>
+      </div>
+    );
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4 text-muted-foreground">
         <div className="h-7 w-7 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <span className="text-xs font-bold uppercase tracking-widest">Loading Industry Sectors</span>
+        <span className="text-xs font-bold uppercase tracking-widest">
+          Loading Industry Sectors
+        </span>
       </div>
     );
   }
@@ -50,11 +62,7 @@ function AdminIndustriesPage() {
           </p>
         </div>
       </div>
-      <IndustriesTab
-        industries={industries}
-        session={session}
-        onUpdate={fetchData}
-      />
+      <IndustriesTab industries={industries} session={session} onUpdate={fetchData} />
     </div>
   );
 }

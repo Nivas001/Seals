@@ -72,7 +72,7 @@ export function ProductsTab({ products, categories, token, onUpdate }: { product
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(globalThis.location?.search).get("q") || "");
   const [activeProducts, setActiveProducts] = useState(products);
 
   useEffect(() => {
@@ -221,7 +221,7 @@ export function ProductsTab({ products, categories, token, onUpdate }: { product
     
     const filtered = activeFiltered.filter(p => 
       p.name.toLowerCase().includes(q) || 
-      p.slug.toLowerCase().includes(q)
+      p.slug.toLowerCase().includes(q)||p.category?.name?.toLowerCase().includes(q)
     );
 
     filtered.forEach(p => {

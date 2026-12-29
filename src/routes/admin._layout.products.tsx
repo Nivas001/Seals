@@ -15,15 +15,29 @@ function AdminProductsPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
   const fetchData = () => {
+    setFailed(false);
     setLoading(true);
     getAdminProducts({ data: { token: session.access_token } })
       .then(setData)
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
+  if (failed)
+    return (
+      <div className="glass pad" role="alert">
+        Unable to load this section.{" "}
+        <button className="action" onClick={fetchData}>
+          Retry
+        </button>
+      </div>
+    );
   if (loading) return <SectionLoader label="Loading Products" />;
 
   return (

@@ -9,7 +9,7 @@ const subscribeSchema = z.object({
 export const subscribeToNewsletter = createServerFn({ method: "POST" })
   .validator(subscribeSchema.parse)
   .handler(async ({ data }) => {
-    const { email } = data;
+    const email = data.email.toLowerCase();
 
     try {
       // Upsert to handle existing subscribers gracefully

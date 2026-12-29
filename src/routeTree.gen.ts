@@ -35,9 +35,12 @@ import { Route as WizardRouteImport } from './routes/wizard'
 import { Route as AboutPaymentsRouteImport } from './routes/about_.payments'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminLayoutRouteImport } from './routes/admin._layout'
+import { Route as ApiLogDrainRouteImport } from './routes/api.log-drain'
+import { Route as ApiResendRouteImport } from './routes/api.resend'
 import { Route as BuySlugRouteImport } from './routes/buy.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsCategoryRouteImport } from './routes/products.$category'
+import { Route as UnsubscribeCodeRouteImport } from './routes/unsubscribe.$code'
 import { Route as AdminLayoutAnalyticsRouteImport } from './routes/admin._layout.analytics'
 import { Route as AdminLayoutCategoriesRouteImport } from './routes/admin._layout.categories'
 import { Route as AdminLayoutContactRouteImport } from './routes/admin._layout.contact'
@@ -45,7 +48,9 @@ import { Route as AdminLayoutDashboardRouteImport } from './routes/admin._layout
 import { Route as AdminLayoutHeroRouteImport } from './routes/admin._layout.hero'
 import { Route as AdminLayoutIndustriesRouteImport } from './routes/admin._layout.industries'
 import { Route as AdminLayoutInquiriesRouteImport } from './routes/admin._layout.inquiries'
+import { Route as AdminLayoutNewsletterRouteImport } from './routes/admin._layout.newsletter'
 import { Route as AdminLayoutProductsRouteImport } from './routes/admin._layout.products'
+import { Route as AdminLayoutSettingsRouteImport } from './routes/admin._layout.settings'
 import { Route as AdminLayoutSubscribersRouteImport } from './routes/admin._layout.subscribers'
 import { Route as MediaKindIdRouteImport } from './routes/media.$kind.$id'
 import { Route as ProductsCategoryItemRouteImport } from './routes/products.$category_.$item'
@@ -179,6 +184,16 @@ const AdminLayoutRoute = AdminLayoutRouteImport.update({
   id: '/_layout',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiLogDrainRoute = ApiLogDrainRouteImport.update({
+  id: '/api/log-drain',
+  path: '/api/log-drain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResendRoute = ApiResendRouteImport.update({
+  id: '/api/resend',
+  path: '/api/resend',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuySlugRoute = BuySlugRouteImport.update({
   id: '/buy/$slug',
   path: '/buy/$slug',
@@ -192,6 +207,11 @@ const ProductsIndexRoute = ProductsIndexRouteImport.update({
 const ProductsCategoryRoute = ProductsCategoryRouteImport.update({
   id: '/products/$category',
   path: '/products/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeCodeRoute = UnsubscribeCodeRouteImport.update({
+  id: '/unsubscribe/$code',
+  path: '/unsubscribe/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLayoutAnalyticsRoute = AdminLayoutAnalyticsRouteImport.update({
@@ -229,9 +249,19 @@ const AdminLayoutInquiriesRoute = AdminLayoutInquiriesRouteImport.update({
   path: '/inquiries',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const AdminLayoutNewsletterRoute = AdminLayoutNewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
 const AdminLayoutProductsRoute = AdminLayoutProductsRouteImport.update({
   id: '/products',
   path: '/products',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
+const AdminLayoutSettingsRoute = AdminLayoutSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
 const AdminLayoutSubscribersRoute = AdminLayoutSubscribersRouteImport.update({
@@ -275,8 +305,11 @@ export interface FileRoutesByFullPath {
   '/whack-a-leak': typeof WhackALeakRoute
   '/wizard': typeof WizardRoute
   '/about/payments': typeof AboutPaymentsRoute
+  '/api/log-drain': typeof ApiLogDrainRoute
+  '/api/resend': typeof ApiResendRoute
   '/buy/$slug': typeof BuySlugRoute
   '/products/$category': typeof ProductsCategoryRoute
+  '/unsubscribe/$code': typeof UnsubscribeCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/admin/analytics': typeof AdminLayoutAnalyticsRoute
@@ -286,7 +319,9 @@ export interface FileRoutesByFullPath {
   '/admin/hero': typeof AdminLayoutHeroRoute
   '/admin/industries': typeof AdminLayoutIndustriesRoute
   '/admin/inquiries': typeof AdminLayoutInquiriesRoute
+  '/admin/newsletter': typeof AdminLayoutNewsletterRoute
   '/admin/products': typeof AdminLayoutProductsRoute
+  '/admin/settings': typeof AdminLayoutSettingsRoute
   '/admin/subscribers': typeof AdminLayoutSubscribersRoute
   '/media/$kind/$id': typeof MediaKindIdRoute
   '/products/$category/$item': typeof ProductsCategoryItemRoute
@@ -316,8 +351,11 @@ export interface FileRoutesByTo {
   '/wizard': typeof WizardRoute
   '/about/payments': typeof AboutPaymentsRoute
   '/admin': typeof AdminIndexRoute
+  '/api/log-drain': typeof ApiLogDrainRoute
+  '/api/resend': typeof ApiResendRoute
   '/buy/$slug': typeof BuySlugRoute
   '/products/$category': typeof ProductsCategoryRoute
+  '/unsubscribe/$code': typeof UnsubscribeCodeRoute
   '/products': typeof ProductsIndexRoute
   '/admin/analytics': typeof AdminLayoutAnalyticsRoute
   '/admin/categories': typeof AdminLayoutCategoriesRoute
@@ -326,7 +364,9 @@ export interface FileRoutesByTo {
   '/admin/hero': typeof AdminLayoutHeroRoute
   '/admin/industries': typeof AdminLayoutIndustriesRoute
   '/admin/inquiries': typeof AdminLayoutInquiriesRoute
+  '/admin/newsletter': typeof AdminLayoutNewsletterRoute
   '/admin/products': typeof AdminLayoutProductsRoute
+  '/admin/settings': typeof AdminLayoutSettingsRoute
   '/admin/subscribers': typeof AdminLayoutSubscribersRoute
   '/media/$kind/$id': typeof MediaKindIdRoute
   '/products/$category/$item': typeof ProductsCategoryItemRoute
@@ -358,8 +398,11 @@ export interface FileRoutesById {
   '/wizard': typeof WizardRoute
   '/about_/payments': typeof AboutPaymentsRoute
   '/admin/_layout': typeof AdminLayoutRouteWithChildren
+  '/api/log-drain': typeof ApiLogDrainRoute
+  '/api/resend': typeof ApiResendRoute
   '/buy/$slug': typeof BuySlugRoute
   '/products/$category': typeof ProductsCategoryRoute
+  '/unsubscribe/$code': typeof UnsubscribeCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/admin/_layout/analytics': typeof AdminLayoutAnalyticsRoute
@@ -369,7 +412,9 @@ export interface FileRoutesById {
   '/admin/_layout/hero': typeof AdminLayoutHeroRoute
   '/admin/_layout/industries': typeof AdminLayoutIndustriesRoute
   '/admin/_layout/inquiries': typeof AdminLayoutInquiriesRoute
+  '/admin/_layout/newsletter': typeof AdminLayoutNewsletterRoute
   '/admin/_layout/products': typeof AdminLayoutProductsRoute
+  '/admin/_layout/settings': typeof AdminLayoutSettingsRoute
   '/admin/_layout/subscribers': typeof AdminLayoutSubscribersRoute
   '/media/$kind/$id': typeof MediaKindIdRoute
   '/products/$category_/$item': typeof ProductsCategoryItemRoute
@@ -401,8 +446,11 @@ export interface FileRouteTypes {
     | '/whack-a-leak'
     | '/wizard'
     | '/about/payments'
+    | '/api/log-drain'
+    | '/api/resend'
     | '/buy/$slug'
     | '/products/$category'
+    | '/unsubscribe/$code'
     | '/admin/'
     | '/products/'
     | '/admin/analytics'
@@ -412,7 +460,9 @@ export interface FileRouteTypes {
     | '/admin/hero'
     | '/admin/industries'
     | '/admin/inquiries'
+    | '/admin/newsletter'
     | '/admin/products'
+    | '/admin/settings'
     | '/admin/subscribers'
     | '/media/$kind/$id'
     | '/products/$category/$item'
@@ -442,8 +492,11 @@ export interface FileRouteTypes {
     | '/wizard'
     | '/about/payments'
     | '/admin'
+    | '/api/log-drain'
+    | '/api/resend'
     | '/buy/$slug'
     | '/products/$category'
+    | '/unsubscribe/$code'
     | '/products'
     | '/admin/analytics'
     | '/admin/categories'
@@ -452,7 +505,9 @@ export interface FileRouteTypes {
     | '/admin/hero'
     | '/admin/industries'
     | '/admin/inquiries'
+    | '/admin/newsletter'
     | '/admin/products'
+    | '/admin/settings'
     | '/admin/subscribers'
     | '/media/$kind/$id'
     | '/products/$category/$item'
@@ -483,8 +538,11 @@ export interface FileRouteTypes {
     | '/wizard'
     | '/about_/payments'
     | '/admin/_layout'
+    | '/api/log-drain'
+    | '/api/resend'
     | '/buy/$slug'
     | '/products/$category'
+    | '/unsubscribe/$code'
     | '/admin/'
     | '/products/'
     | '/admin/_layout/analytics'
@@ -494,7 +552,9 @@ export interface FileRouteTypes {
     | '/admin/_layout/hero'
     | '/admin/_layout/industries'
     | '/admin/_layout/inquiries'
+    | '/admin/_layout/newsletter'
     | '/admin/_layout/products'
+    | '/admin/_layout/settings'
     | '/admin/_layout/subscribers'
     | '/media/$kind/$id'
     | '/products/$category_/$item'
@@ -525,8 +585,11 @@ export interface RootRouteChildren {
   WhackALeakRoute: typeof WhackALeakRoute
   WizardRoute: typeof WizardRoute
   AboutPaymentsRoute: typeof AboutPaymentsRoute
+  ApiLogDrainRoute: typeof ApiLogDrainRoute
+  ApiResendRoute: typeof ApiResendRoute
   BuySlugRoute: typeof BuySlugRoute
   ProductsCategoryRoute: typeof ProductsCategoryRoute
+  UnsubscribeCodeRoute: typeof UnsubscribeCodeRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   MediaKindIdRoute: typeof MediaKindIdRoute
   ProductsCategoryItemRoute: typeof ProductsCategoryItemRoute
@@ -716,6 +779,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/log-drain': {
+      id: '/api/log-drain'
+      path: '/api/log-drain'
+      fullPath: '/api/log-drain'
+      preLoaderRoute: typeof ApiLogDrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/resend': {
+      id: '/api/resend'
+      path: '/api/resend'
+      fullPath: '/api/resend'
+      preLoaderRoute: typeof ApiResendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/buy/$slug': {
       id: '/buy/$slug'
       path: '/buy/$slug'
@@ -735,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/products/$category'
       fullPath: '/products/$category'
       preLoaderRoute: typeof ProductsCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe/$code': {
+      id: '/unsubscribe/$code'
+      path: '/unsubscribe/$code'
+      fullPath: '/unsubscribe/$code'
+      preLoaderRoute: typeof UnsubscribeCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_layout/analytics': {
@@ -786,11 +870,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutInquiriesRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
+    '/admin/_layout/newsletter': {
+      id: '/admin/_layout/newsletter'
+      path: '/newsletter'
+      fullPath: '/admin/newsletter'
+      preLoaderRoute: typeof AdminLayoutNewsletterRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
     '/admin/_layout/products': {
       id: '/admin/_layout/products'
       path: '/products'
       fullPath: '/admin/products'
       preLoaderRoute: typeof AdminLayoutProductsRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
+    '/admin/_layout/settings': {
+      id: '/admin/_layout/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminLayoutSettingsRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
     '/admin/_layout/subscribers': {
@@ -825,7 +923,9 @@ interface AdminLayoutRouteChildren {
   AdminLayoutHeroRoute: typeof AdminLayoutHeroRoute
   AdminLayoutIndustriesRoute: typeof AdminLayoutIndustriesRoute
   AdminLayoutInquiriesRoute: typeof AdminLayoutInquiriesRoute
+  AdminLayoutNewsletterRoute: typeof AdminLayoutNewsletterRoute
   AdminLayoutProductsRoute: typeof AdminLayoutProductsRoute
+  AdminLayoutSettingsRoute: typeof AdminLayoutSettingsRoute
   AdminLayoutSubscribersRoute: typeof AdminLayoutSubscribersRoute
 }
 
@@ -837,7 +937,9 @@ const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutHeroRoute: AdminLayoutHeroRoute,
   AdminLayoutIndustriesRoute: AdminLayoutIndustriesRoute,
   AdminLayoutInquiriesRoute: AdminLayoutInquiriesRoute,
+  AdminLayoutNewsletterRoute: AdminLayoutNewsletterRoute,
   AdminLayoutProductsRoute: AdminLayoutProductsRoute,
+  AdminLayoutSettingsRoute: AdminLayoutSettingsRoute,
   AdminLayoutSubscribersRoute: AdminLayoutSubscribersRoute,
 }
 
@@ -882,8 +984,11 @@ const rootRouteChildren: RootRouteChildren = {
   WhackALeakRoute: WhackALeakRoute,
   WizardRoute: WizardRoute,
   AboutPaymentsRoute: AboutPaymentsRoute,
+  ApiLogDrainRoute: ApiLogDrainRoute,
+  ApiResendRoute: ApiResendRoute,
   BuySlugRoute: BuySlugRoute,
   ProductsCategoryRoute: ProductsCategoryRoute,
+  UnsubscribeCodeRoute: UnsubscribeCodeRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   MediaKindIdRoute: MediaKindIdRoute,
   ProductsCategoryItemRoute: ProductsCategoryItemRoute,

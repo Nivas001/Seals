@@ -1,7 +1,10 @@
+import { trafficSeries, trafficBreakdown } from "./traffic.server";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { db } from "./db";
-import { createServerSupabase } from "./supabase";
+import { adminEmail, requireAdmin } from "./admin-access.server";
+import { attachImages, isImageReference, readHeroImages } from "./catalog-media.server";
 import { clearCatalogCache } from "./catalog";
 import { DEFAULT_SECTORS_DATA } from "@/data/defaultIndustries";
 
@@ -9,62 +12,29 @@ const adminDataSchema = z.object({
   token: z.string(),
 });
 
-export const getAdminData = createServerFn({ method: "POST" })
-  .validator(adminDataSchema.parse)
-  .handler(async ({ data }) => {
-    const { token } = data;
-    
-    // 1. Verify Authentication using the provided JWT token
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      throw new Error("Unauthorized");
-    }
-
-    // 2. Fetch Data from Prisma
-    const [inquiries, subscribers, categories, products, contactInfo, heroImages] = await Promise.all([
-      db.inquiry.findMany({ orderBy: { createdAt: 'desc' } }),
-      db.subscriber.findMany({ orderBy: { createdAt: 'desc' } }),
-      db.category.findMany({ 
-        select: { id: true, slug: true, name: true, short: true, description: true, image: true, priority: true, createdAt: true, updatedAt: true },
-        orderBy: { priority: 'asc' } 
-      }),
-      db.product.findMany({ 
-        select: { id: true, categoryId: true, name: true, slug: true, tagline: true, description: true, image: true, priority: true, createdAt: true, updatedAt: true, category: true, specs: true, benefits: true, applications: true },
-        orderBy: { createdAt: 'desc' } 
-      }),
-      db.contactInfo.findUnique({ where: { id: 'singleton' } }),
-      db.heroCarouselImage.findMany({ orderBy: { order: 'asc' } })
-    ]);
-
-    return { inquiries, subscribers, categories, products, contactInfo, heroImages };
-  });
-
 const toggleStatusSchema = z.object({
   token: z.string(),
   id: z.string(),
-  status: z.string(),
+  status: z.enum(["Active", "In Progress", "Completed", "Quoted", "Follow-up", "Lost"]),
 });
 
 export const toggleInquiryStatus = createServerFn({ method: "POST" })
   .validator(toggleStatusSchema.parse)
   .handler(async ({ data }) => {
     const { token, id, status } = data;
-    
+
     // Verify Authentication
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      throw new Error("Unauthorized");
-    }
+    await requireAdmin(token);
 
     // Update in Database
-    const updated = await db.inquiry.update({
-      where: { id },
-      data: { status }
-    });
+    const [updated] = await db.$transaction([
+      db.inquiry.update({
+        where: { id },
+        data: { status },
+        select: { id: true, status: true },
+      }),
+      db.adminActivity.create({ data: { action: "Inquiry moved to " + status } }),
+    ]);
 
     return updated;
   });
@@ -81,6 +51,7 @@ const categorySchema = z.object({
   short: z.string(),
   description: z.string(),
   image: z.string().optional(),
+  isHidden: z.boolean().optional(),
   priority: z.number(),
 });
 
@@ -88,18 +59,19 @@ export const upsertCategory = createServerFn({ method: "POST" })
   .validator(categorySchema.parse)
   .handler(async ({ data }) => {
     const { token, id, ...rest } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     let result;
     if (id) {
-      if (rest.image === undefined) delete rest.image;
+      if (isImageReference(rest.image)) delete rest.image;
       result = await db.category.update({ where: { id }, data: rest as any });
     } else {
       result = await db.category.create({ data: { ...rest, image: rest.image || "" } as any });
     }
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Save category" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -107,12 +79,13 @@ export const deleteCategory = createServerFn({ method: "POST" })
   .validator(z.object({ token: z.string(), id: z.string() }).parse)
   .handler(async ({ data }) => {
     const { token, id } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.category.update({ where: { id }, data: { isDeleted: true } });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Delete category" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -120,48 +93,67 @@ export const restoreCategory = createServerFn({ method: "POST" })
   .validator(z.object({ token: z.string(), id: z.string() }).parse)
   .handler(async ({ data }) => {
     const { token, id } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.category.update({ where: { id }, data: { isDeleted: false } });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Restore category" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
 export const updateCategoryPriorities = createServerFn({ method: "POST" })
-  .validator(z.object({
-    token: z.string(),
-    updates: z.array(z.object({ id: z.string(), priority: z.number() }))
-  }).parse)
+  .validator(
+    z.object({
+      token: z.string(),
+      updates: z.array(z.object({ id: z.string(), priority: z.number() })),
+    }).parse,
+  )
   .handler(async ({ data }) => {
     const { token, updates } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     await db.$transaction(
-      updates.map(u => db.category.update({ where: { id: u.id }, data: { priority: u.priority } }))
+      updates.map((u) =>
+        db.category.update({
+          where: { id: u.id },
+          data: { priority: u.priority },
+          select: { id: true },
+        }),
+      ),
     );
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Update category priorities" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return { success: true };
   });
 
 export const updateProductPriorities = createServerFn({ method: "POST" })
-  .validator(z.object({
-    token: z.string(),
-    updates: z.array(z.object({ id: z.string(), priority: z.number() }))
-  }).parse)
+  .validator(
+    z.object({
+      token: z.string(),
+      updates: z.array(z.object({ id: z.string(), priority: z.number() })),
+    }).parse,
+  )
   .handler(async ({ data }) => {
     const { token, updates } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     await db.$transaction(
-      updates.map(u => db.product.update({ where: { id: u.id }, data: { priority: u.priority } }))
+      updates.map((u) =>
+        db.product.update({
+          where: { id: u.id },
+          data: { priority: u.priority },
+          select: { id: true },
+        }),
+      ),
     );
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Update product priorities" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return { success: true };
   });
 
@@ -180,17 +172,22 @@ export const upsertHeroImage = createServerFn({ method: "POST" })
   .validator(heroImageSchema.parse)
   .handler(async ({ data }) => {
     const { token, id, ...rest } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     let result;
     if (id) {
-      result = await db.heroCarouselImage.update({ where: { id }, data: rest });
+      result = await db.heroCarouselImage.update({
+        where: { id },
+        data: isImageReference(rest.url) ? { order: rest.order } : rest,
+        select: { id: true },
+      });
     } else {
       result = await db.heroCarouselImage.create({ data: rest });
     }
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Save hero image" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -198,15 +195,15 @@ export const deleteHeroImage = createServerFn({ method: "POST" })
   .validator(z.object({ token: z.string(), id: z.string() }).parse)
   .handler(async ({ data }) => {
     const { token, id } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.heroCarouselImage.delete({ where: { id } });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Delete hero image" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
-
 
 // ----------------------------------------------------
 // CATALOG MANAGEMENT (Products)
@@ -232,6 +229,7 @@ const productSchema = z.object({
   tagline: z.string(),
   description: z.string(),
   image: z.string().optional(),
+  isHidden: z.boolean().optional(),
   priority: z.number().optional(),
   specs: z.array(specSchema),
   benefits: z.array(textItemSchema),
@@ -242,41 +240,37 @@ export const upsertProduct = createServerFn({ method: "POST" })
   .validator(productSchema.parse)
   .handler(async ({ data }) => {
     const { token, id, specs, benefits, applications, priority, ...rest } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     let result;
     if (id) {
-      // Delete old relations and recreate
-      await db.productSpec.deleteMany({ where: { productId: id } });
-      await db.productBenefit.deleteMany({ where: { productId: id } });
-      await db.productApplication.deleteMany({ where: { productId: id } });
-
-      if (rest.image === undefined) delete rest.image;
+      if (isImageReference(rest.image)) delete rest.image;
 
       result = await db.product.update({
         where: { id },
         data: {
           ...(rest as any),
           ...(priority !== undefined ? { priority } : {}),
-          specs: { create: specs.map(s => ({ label: s.label, value: s.value })) },
-          benefits: { create: benefits.map(b => ({ text: b.text })) },
-          applications: { create: applications.map(a => ({ text: a.text })) },
-        }
+          specs: { deleteMany: {}, create: specs.map((s) => ({ label: s.label, value: s.value })) },
+          benefits: { deleteMany: {}, create: benefits.map((b) => ({ text: b.text })) },
+          applications: { deleteMany: {}, create: applications.map((a) => ({ text: a.text })) },
+        },
       });
     } else {
       result = await db.product.create({
         data: {
           ...(rest as any),
           ...(priority !== undefined ? { priority } : {}),
-          specs: { create: specs.map(s => ({ label: s.label, value: s.value })) },
-          benefits: { create: benefits.map(b => ({ text: b.text })) },
-          applications: { create: applications.map(a => ({ text: a.text })) },
-        }
+          specs: { create: specs.map((s) => ({ label: s.label, value: s.value })) },
+          benefits: { create: benefits.map((b) => ({ text: b.text })) },
+          applications: { create: applications.map((a) => ({ text: a.text })) },
+        },
       });
     }
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Save product" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -284,12 +278,13 @@ export const deleteProduct = createServerFn({ method: "POST" })
   .validator(z.object({ token: z.string(), id: z.string() }).parse)
   .handler(async ({ data }) => {
     const { token, id } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.product.update({ where: { id }, data: { isDeleted: true } });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Delete product" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -297,12 +292,13 @@ export const restoreProduct = createServerFn({ method: "POST" })
   .validator(z.object({ token: z.string(), id: z.string() }).parse)
   .handler(async ({ data }) => {
     const { token, id } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.product.update({ where: { id }, data: { isDeleted: false } });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Restore product" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -315,24 +311,25 @@ const contactInfoSchema = z.object({
   tagline: z.string(),
   motto: z.string(),
   phones: z.array(z.string()),
-  emails: z.array(z.string()),
-  address: z.any(),
+  emails: z.array(z.string().email()),
+  address: z.record(z.string(), z.string()),
 });
 
 export const updateContactInfo = createServerFn({ method: "POST" })
   .validator(contactInfoSchema.parse)
   .handler(async ({ data }) => {
     const { token, ...rest } = data;
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(token);
 
     const result = await db.contactInfo.upsert({
       where: { id: "singleton" },
       update: rest,
-      create: { id: "singleton", ...rest },
+      create: { id: "singleton", ...rest, address: rest.address ?? {} },
     });
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Update contact info" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
@@ -345,197 +342,162 @@ const tokenSchema = z.object({ token: z.string() });
 export const getInquiries = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    return await db.inquiry.findMany({ orderBy: { createdAt: 'desc' } });
+    await requireAdmin(data.token);
+    return await db.inquiry.findMany({ omit: { files: true }, orderBy: { createdAt: "desc" } });
   });
 
 export const getSubscribers = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    return await db.subscriber.findMany({ orderBy: { createdAt: 'desc' } });
+    await requireAdmin(data.token);
+    return await db.subscriber.findMany({
+      select: { id: true, email: true, createdAt: true, unsubscribedAt: true },
+      orderBy: { createdAt: "desc" },
+    });
   });
 
 export const getAdminProducts = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
+    await requireAdmin(data.token);
     const [categories, products] = await Promise.all([
-      db.category.findMany({ select: { id: true, slug: true, name: true, short: true, description: true, image: true, priority: true, isDeleted: true, isHidden: true, createdAt: true, updatedAt: true }, orderBy: { priority: 'asc' } }),
-      db.product.findMany({ select: { id: true, categoryId: true, name: true, slug: true, tagline: true, description: true, image: true, priority: true, isDeleted: true, isHidden: true, createdAt: true, updatedAt: true, category: true, specs: true, benefits: true, applications: true }, orderBy: { priority: 'asc' } }),
+      db.category
+        .findMany({ omit: { image: true }, orderBy: { priority: "asc" } })
+        .then((rows) => attachImages("category", rows)),
+      db.product
+        .findMany({
+          omit: { image: true },
+          include: {
+            category: { select: { id: true, name: true, slug: true } },
+            specs: true,
+            benefits: true,
+            applications: true,
+          },
+          orderBy: { priority: "asc" },
+        })
+        .then((rows) => attachImages("product", rows)),
     ]);
     return { categories, products };
   });
-
 export const getAdminCategories = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    return await db.category.findMany({ select: { id: true, slug: true, name: true, short: true, description: true, image: true, priority: true, isDeleted: true, isHidden: true, createdAt: true, updatedAt: true }, orderBy: { priority: 'asc' } });
+    await requireAdmin(data.token);
+    return attachImages(
+      "category",
+      await db.category.findMany({ omit: { image: true }, orderBy: { priority: "asc" } }),
+    );
   });
-
 export const getAdminHero = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    return await db.heroCarouselImage.findMany({ orderBy: { order: 'asc' } });
+    await requireAdmin(data.token);
+    return readHeroImages();
   });
 
 export const getAdminContact = createServerFn({ method: "POST" })
   .validator(tokenSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    return await db.contactInfo.findUnique({ where: { id: 'singleton' } });
+    await requireAdmin(data.token);
+    return await db.contactInfo.findUnique({ where: { id: "singleton" } });
+  });
+
+export const verifyAdmin = createServerFn({ method: "POST" })
+  .validator(tokenSchema.parse)
+  .handler(async ({ data }) => {
+    return { ok: Boolean(await adminEmail(data.token)) };
   });
 
 export const getDashboardStats = createServerFn({ method: "POST" })
-  .validator(tokenSchema.parse)
+  .validator(z.object({ token: z.string(), days: z.number().int().min(1).max(90) }).parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-    const [inquiryCount, subscriberCount, categoryCount, productCount, recentInquiries] = await Promise.all([
-      db.inquiry.count(),
-      db.subscriber.count(),
-      db.category.count({ where: { isDeleted: false } }),
-      db.product.count({ where: { isDeleted: false } }),
-      db.inquiry.findMany({ take: 5, orderBy: { createdAt: 'desc' } }),
-    ]);
-
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const recentInquiriesAll = await db.inquiry.findMany({
-      where: { createdAt: { gte: thirtyDaysAgo } },
-      select: { createdAt: true }
-    });
-
-    const vercelStats = await db.vercelTrafficLog.count();
-    const vercelLogsAll = await db.vercelTrafficLog.findMany({
-      where: { timestamp: { gte: thirtyDaysAgo } },
-      select: { timestamp: true }
-    });
-
-    const chartData = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dateString = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      chartData.push({
-        name: dateString,
-        Inquiries: recentInquiriesAll.filter(inq => new Date(inq.createdAt).toDateString() === d.toDateString()).length,
-        Views: vercelLogsAll.filter(log => new Date(log.timestamp).toDateString() === d.toDateString()).length
-      });
-    }
-
-    return { 
-      inquiryCount, 
-      subscriberCount, 
-      categoryCount, 
-      productCount, 
-      recentInquiries, 
-      chartData,
-      analytics: {
-        totalViews: vercelStats,
-        totalInteractions: inquiryCount + subscriberCount, // Dummy calculation for now
-        chartData: chartData // We will rely on Vercel data properly in getVercelAnalytics
-      }
+    await requireAdmin(data.token);
+    const [inquiryCount, subscriberCount, productCount, recentInquiries, active, groups] =
+      await Promise.all([
+        db.inquiry.count(),
+        db.subscriber.count({ where: { unsubscribedAt: null } }),
+        db.product.count({
+          where: {
+            isDeleted: false,
+            isHidden: false,
+            category: { isHidden: false, isDeleted: false },
+          },
+        }),
+        db.inquiry.findMany({
+          take: 6,
+          orderBy: { createdAt: "desc" },
+          select: { id: true, name: true, subject: true, status: true, createdAt: true },
+        }),
+        db.inquiry.count({ where: { status: { notIn: ["Completed", "Lost"] } } }),
+        db.category.findMany({
+          where: { isDeleted: false, isHidden: false },
+          select: {
+            name: true,
+            _count: { select: { products: { where: { isHidden: false, isDeleted: false } } } },
+          },
+        }),
+      ]);
+    return {
+      inquiryCount,
+      subscriberCount,
+      productCount,
+      recentInquiries,
+      active,
+      groups: groups
+        .map((c) => ({ name: c.name, value: c._count.products }))
+        .filter((c) => c.value)
+        .sort((a, b) => b.value - a.value),
     };
   });
-
-export const getVercelAnalytics = createServerFn({ method: "POST" })
-  .validator(tokenSchema.parse)
+const rangeSchema = tokenSchema.extend({ days: z.number().int().min(1).max(90) });
+export const getTrends = createServerFn({ method: "POST" })
+  .validator(rangeSchema.parse)
   .handler(async ({ data }) => {
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(data.token);
-    if (error || !user) throw new Error("Unauthorized");
-
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    const logs = await db.vercelTrafficLog.findMany({
-      where: { timestamp: { gte: thirtyDaysAgo } },
-      select: { path: true, country: true, userAgent: true, timestamp: true, referrer: true }
+    await requireAdmin(data.token);
+    const { start, points: series } = await trafficSeries(data.days);
+    const points = series.map((p) => ({ ...p, Inquiries: 0 }));
+    const requests = await db.inquiry.findMany({
+      where: { createdAt: { gte: new Date(start) } },
+      select: { createdAt: true },
     });
-
-    const totalViews = logs.length;
-
-    // Aggregate by page
-    const topPagesMap = logs.reduce((acc, log) => {
-      acc[log.path] = (acc[log.path] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-    const topPages = Object.entries(topPagesMap).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, views]) => ({ name, views }));
-
-    // Aggregate by Country
-    const topCountriesMap = logs.reduce((acc, log) => {
-      acc[log.country] = (acc[log.country] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-    const topCountries = Object.entries(topCountriesMap).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, views]) => ({ name, views }));
-    
-    // Aggregate by OS
-    const topOsMap = logs.reduce((acc, log) => {
-      let os = "Other";
-      const ua = log.userAgent.toLowerCase();
-      if (ua.includes("win")) os = "Windows";
-      else if (ua.includes("mac")) os = "MacOS";
-      else if (ua.includes("linux")) os = "Linux";
-      else if (ua.includes("android")) os = "Android";
-      else if (ua.includes("iphone") || ua.includes("ipad")) os = "iOS";
-      
-      acc[os] = (acc[os] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-    const topOs = Object.entries(topOsMap).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, views]) => ({ name, views }));
-
-    // Chart Data
-    const chartData = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dateString = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      chartData.push({
-        name: dateString,
-        Views: logs.filter(log => new Date(log.timestamp).toDateString() === d.toDateString()).length
-      });
+    for (const { createdAt } of requests) {
+      const p = points[Math.floor((+createdAt - start) / 86400000)];
+      if (p) p.Inquiries++;
     }
-
-    return { totalViews, topPages, topCountries, topOs, chartData };
+    return {
+      points: points.slice(data.days),
+      previous: points.slice(0, data.days).reduce((sum, p) => sum + p.Inquiries, 0),
+    };
+  });
+export const getTrafficAnalytics = createServerFn({ method: "POST" })
+  .validator(rangeSchema.parse)
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    return trafficBreakdown(data.days);
   });
 
 const logTrafficSchema = z.object({
   path: z.string(),
   userAgent: z.string(),
-  referrer: z.string().optional()
+  referrer: z.string().optional(),
 });
 
 export const logTraffic = createServerFn({ method: "POST" })
   .validator(logTrafficSchema.parse)
   .handler(async ({ data }) => {
-    // In production, we'd extract IP and country from request headers
-    // For now, we'll store basic tracking data
+    if (data.path.startsWith("/admin") || data.path.startsWith("/unsubscribe"))
+      return { success: false };
     try {
       await db.vercelTrafficLog.create({
+        select: { id: true },
         data: {
-          path: data.path,
-          userAgent: data.userAgent,
-          referrer: data.referrer || "Direct",
-          country: "Unknown", // Can be extended with real header parsing if context allows
+          path: data.path.split("?")[0].slice(0, 512),
+          userAgent: (getRequestHeader("user-agent") || data.userAgent).slice(0, 512),
+          referrer: data.referrer?.match(/^https?:\/\/[^/?#]+/i)?.[0].slice(0, 255) || "Direct",
+          country: getRequestHeader("cf-ipcountry") || "Unknown",
           ip: "0.0.0.0",
-          timestamp: new Date()
-        }
+          timestamp: new Date(),
+        },
       });
       return { success: true };
     } catch (error) {
@@ -548,16 +510,12 @@ export const getAdminIndustries = createServerFn({ method: "POST" })
   .validator(adminDataSchema.parse)
   .handler(async ({ data }) => {
     const { token } = data;
-    
+
     // Verify Authentication
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) {
-      throw new Error("Unauthorized");
-    }
+    await requireAdmin(token);
 
     let industries = await db.industry.findMany({
-      orderBy: { priority: 'asc' }
+      orderBy: { priority: "asc" },
     });
 
     // Auto-seed if database is empty
@@ -575,11 +533,11 @@ export const getAdminIndustries = createServerFn({ method: "POST" })
             applications: item.applications,
             products: item.products ? item.products : undefined,
             priority: item.priority || 0,
-          }
+          },
         });
       }
       industries = await db.industry.findMany({
-        orderBy: { priority: 'asc' }
+        orderBy: { priority: "asc" },
       });
     }
 
@@ -596,13 +554,9 @@ export const updateIndustryImage = createServerFn({ method: "POST" })
   .validator(updateIndustryImageSchema.parse)
   .handler(async ({ data }) => {
     const { token, id, image } = data;
-    
+
     // Verify Authentication
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) {
-      throw new Error("Unauthorized");
-    }
+    await requireAdmin(token);
 
     const updated = await db.industry.update({
       where: { id },
@@ -610,6 +564,9 @@ export const updateIndustryImage = createServerFn({ method: "POST" })
     });
 
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Update industry image" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return updated;
   });
 
@@ -632,13 +589,9 @@ export const upsertIndustry = createServerFn({ method: "POST" })
   .validator(upsertIndustrySchema.parse)
   .handler(async ({ data }) => {
     const { token, id, ...industryData } = data;
-    
+
     // Verify Authentication
-    const supabase = createServerSupabase();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) {
-      throw new Error("Unauthorized");
-    }
+    await requireAdmin(token);
 
     let result;
     if (id) {
@@ -653,6 +606,36 @@ export const upsertIndustry = createServerFn({ method: "POST" })
     }
 
     clearCatalogCache();
+    await db.adminActivity
+      .create({ data: { action: "Save industry" } })
+      .catch(() => console.warn("Activity log unavailable"));
     return result;
   });
 
+export const updateLead = createServerFn({ method: "POST" })
+  .validator(
+    tokenSchema.extend({
+      id: z.string(),
+      notes: z.string().max(5000),
+      followUp: z.string().date().nullable(),
+    }).parse,
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    await db.inquiry.update({
+      where: { id: data.id },
+      data: { notes: data.notes, followUp: data.followUp ? new Date(data.followUp) : null },
+      select: { id: true },
+    });
+    return true;
+  });
+export const leadFiles = createServerFn({ method: "POST" })
+  .validator(tokenSchema.extend({ id: z.string() }).parse)
+  .handler(async ({ data }) => {
+    await requireAdmin(data.token);
+    const lead = await db.inquiry.findUniqueOrThrow({
+      where: { id: data.id },
+      select: { files: true },
+    });
+    return z.array(z.object({ filename: z.string(), content: z.string() })).parse(lead.files || []);
+  });

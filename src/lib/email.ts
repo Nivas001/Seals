@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "./db";
 
 const contactSchema = z.object({
+  submissionId: z.string().uuid().optional(),
   name: z.string().min(1).max(100),
   email: z.string().email(),
   category: z.string().optional(),
@@ -65,25 +66,25 @@ export const sendContactEmail = createServerFn({ method: "POST" })
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
                 <tr>
                   <td style="padding: 8px 0; font-weight: 600; width: 110px; color: #888888; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Name</td>
-                  <td style="padding: 8px 0; color: #111111; font-weight: 500; font-size: 14px;">${name}</td>
+                  <td style="padding: 8px 0; color: #111111; font-weight: 500; font-size: 14px;">${escapeHtml(name)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; font-weight: 600; color: #888888; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Email</td>
-                  <td style="padding: 8px 0; font-size: 14px;"><a href="mailto:${email}" style="color: #c5a880; text-decoration: none; font-weight: 600;">${email}</a></td>
+                  <td style="padding: 8px 0; font-size: 14px;"><a href="mailto:${escapeHtml(email)}" style="color: #c5a880; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a></td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; font-weight: 600; color: #888888; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Category</td>
                   <td style="padding: 8px 0; color: #111111; font-size: 14px;">
-                    <span style="background-color: #f7f5f0; color: #c5a880; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; border: 1px solid rgba(197, 168, 128, 0.2);">${category || "General Inquiry"}</span>
+                    <span style="background-color: #f7f5f0; color: #c5a880; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; border: 1px solid rgba(197, 168, 128, 0.2);">${escapeHtml(category || "General Inquiry")}</span>
                   </td>
                 </tr>
               </table>
 
               <h3 style="color: #111111; font-size: 16px; font-weight: 700; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; margin-top: 28px; text-transform: uppercase; letter-spacing: 0.05em;">Inquiry Details</h3>
               
-              <p style="margin: 12px 0 6px 0; font-weight: 600; color: #111111; font-size: 14px;">Subject: <span style="font-weight: 400; color: #444444;">${subject}</span></p>
+              <p style="margin: 12px 0 6px 0; font-weight: 600; color: #111111; font-size: 14px;">Subject: <span style="font-weight: 400; color: #444444;">${escapeHtml(subject)}</span></p>
               
-              <div style="background-color: #fafafa; border-left: 3px solid #c5a880; padding: 20px; border-radius: 8px; margin-top: 12px; white-space: pre-wrap; font-size: 14px; color: #444444; border: 1px solid #f0f0f0; border-left-width: 4px;">${message}</div>
+              <div style="background-color: #fafafa; border-left: 3px solid #c5a880; padding: 20px; border-radius: 8px; margin-top: 12px; white-space: pre-wrap; font-size: 14px; color: #444444; border: 1px solid #f0f0f0; border-left-width: 4px;">${escapeHtml(message)}</div>
 
               ${
                 files.length
@@ -111,77 +112,55 @@ export const sendContactEmail = createServerFn({ method: "POST" })
       </html>
     `;
 
-    if (!apiKey) {
-      console.warn("==========================================================================");
-      console.warn("WARNING: RESEND_API_KEY environment variable is not defined!");
-      console.warn(`Email Details (Logged to Console):`);
-      console.warn(`From: ${fromEmail}`);
-      console.warn(`To: ${toEmail}`);
-      console.warn(`Subject: AARRKKAA Inquiry: ${subject}`);
-      console.warn(`Category: ${category}`);
-      console.warn(`Sender: ${name} <${email}>`);
-      console.warn(`Message:\n${message}`);
-      for (const f of files) {
-        console.warn(`Attachment: ${f.filename} (${f.content.length} bytes base64)`);
-      }
-      console.warn("==========================================================================");
-
-      return {
-        success: true,
-        mock: true,
-        message: "Email logged in server console (RESEND_API_KEY not configured).",
-      };
-    }
-
+    const submissionId = data.submissionId || crypto.randomUUID();
+    let lead;
     try {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+      lead = await db.inquiry.upsert({
+        where: { submissionId },
+        update: {},
+        create: {
+          submissionId,
+          name,
+          email,
+          subject,
+          message,
+          category,
+          files,
+          notification: "Pending",
         },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: toEmail,
-          subject: `AARRKKAA Inquiry: ${subject}`,
-          html: htmlContent,
-          attachments: files.length ? files.map((f) => ({ filename: f.filename, content: f.content })) : undefined,
-        }),
+        select: { id: true, notification: true },
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: "Unknown API error" }));
-        console.error("Resend API Failure Response:", errorData);
-        throw new Error(errorData.message || "Failed to send email via Resend API");
-      }
-
-      const responseData = await response.json();
-
-      // Save to database
-      try {
-        await db.inquiry.create({
-          data: {
-            name,
-            email,
-            category: category || null,
-            subject,
-            message,
-          }
-        });
-      } catch (dbError) {
-        console.error("Failed to save inquiry to database:", dbError);
-      }
-
-      return {
-        success: true,
-        mock: false,
-        id: responseData.id,
-      };
-    } catch (error: any) {
-      console.error("Error sending email via Resend API:", error);
-      return {
-        success: false,
-        error: error.message || "An unexpected error occurred while sending the email",
-      };
+    } catch {
+      return { success: false, error: "We could not save your inquiry. Please retry." };
     }
+    if (lead.notification === "Sent") return { success: true };
+    let notification = "Failed";
+    if (apiKey) {
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + apiKey,
+            "Idempotency-Key": "inquiry/" + lead.id,
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: toEmail,
+            subject: "AARRKKAA Inquiry: " + subject,
+            reply_to: email,
+            html: htmlContent,
+            attachments: files.length ? files : undefined,
+          }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (response.ok) notification = "Sent";
+      } catch {
+        console.warn("Notification unavailable", lead.id);
+      }
+    }
+    await db.inquiry
+      .updateMany({ where: { id: lead.id, notification: { not: "Sent" } }, data: { notification } })
+      .catch(() => console.warn("Could not record notification status", lead.id));
+    return { success: true };
   });

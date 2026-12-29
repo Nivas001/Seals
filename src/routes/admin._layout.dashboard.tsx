@@ -1,184 +1,284 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { getDashboardStats } from "@/lib/admin";
+import { useQuery } from "@tanstack/react-query";
+import { useReducedMotion, animate } from "framer-motion";
+import { getDashboardStats, getTrends } from "@/lib/admin";
+import { getCampaigns } from "@/lib/campaigns";
 import { useAdminSession } from "@/components/admin/AdminContext";
-import { MessageCircle, Mail, FolderOpen, Package, Clock, CheckCircle2, ArrowRight } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-
+import { Usage } from "@/components/admin/Usage";
+import { ArrowUpRight, ArrowRight, Inbox, Package, Users, Eye } from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 export const Route = createFileRoute("/admin/_layout/dashboard")({
-  component: DashboardPage,
-  head: () => ({ meta: [{ title: "Dashboard — Admin" }] }),
+  component: Dashboard,
+  head: () => ({ meta: [{ title: "Overview · AARRKKAA" }] }),
 });
-
-function DashboardPage() {
-  const { session } = useAdminSession();
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
+function Count({ value }: { value: number }) {
+  const [n, set] = useState(0),
+    reduce = useReducedMotion();
   useEffect(() => {
-    getDashboardStats({ data: { token: session.access_token } })
-      .then(setStats)
-      .finally(() => setLoading(false));
-  }, []);
-
-  const statCards = stats
-    ? [
-        { label: "Total Inquiries", value: stats.inquiryCount, icon: MessageCircle, color: "text-blue-400", bg: "bg-blue-500/10", href: "/admin/inquiries" },
-        { label: "Subscribers", value: stats.subscriberCount, icon: Mail, color: "text-emerald-400", bg: "bg-emerald-500/10", href: "/admin/subscribers" },
-        { label: "Categories", value: stats.categoryCount, icon: FolderOpen, color: "text-brass", bg: "bg-brass/10", href: "/admin/categories" },
-        { label: "Products", value: stats.productCount, icon: Package, color: "text-violet-400", bg: "bg-violet-500/10", href: "/admin/products" },
-      ]
-    : [];
-  const analytics = stats?.analytics || { totalViews: 0, totalInteractions: 0, chartData: [] };
-  const subCount = stats?.subscriberCount || 0;
-  const inquiries = stats?.recentInquiries || [];
-
+    if (reduce) return;
+    const a = animate(0, value, {
+      duration: 0.76,
+      ease: "easeOut",
+      onUpdate: (v) => set(Math.round(v)),
+    });
+    return () => a.stop();
+  }, [value, reduce]);
+  return <span aria-label={String(value)}>{(reduce ? value : n).toLocaleString("en-IN")}</span>;
+}
+function Dashboard() {
+  const { session } = useAdminSession(),
+    [days, period] = useState(30),
+    [metric, select] = useState<"Views" | "Inquiries">("Views"),
+    reduce = useReducedMotion();
+  const data = { token: session.access_token, days },
+    uid = session.user.id;
+  const q = useQuery({
+    staleTime: 0,
+    queryKey: ["overview", uid],
+    queryFn: () => getDashboardStats({ data }),
+    retry: 1,
+  });
+  const t = useQuery({
+    queryKey: ["trends", uid, days],
+    queryFn: () => getTrends({ data }),
+    retry: 1,
+  });
+  const c = useQuery({
+    staleTime: 0,
+    queryKey: ["campaigns", uid],
+    queryFn: () => getCampaigns({ data: { token: data.token } }),
+    retry: false,
+  });
+  const s = q.data,
+    trend = t.data,
+    latest = trend?.points.reduce((a, p) => a + p.Inquiries, 0);
+  const next = c.data?.campaigns
+    .filter((i) => ["Scheduled", "Waiting", "Sending"].includes(i.status))
+    .sort((a, b) => Number(a.scheduledAt) - Number(b.scheduledAt))[0];
+  const cards = [
+    ["Open leads", s?.active, Inbox, "inquiries"],
+    ["Subscribers", s?.subscriberCount, Users, "subscribers"],
+    ["Products", s?.productCount, Package, "products"],
+    ["Est. page views", trend?.points.reduce((a, p) => a + p.Views, 0), Eye, "analytics"],
+  ] as const;
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">Overview</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Here's what's happening with AARRKKAA today.</p>
+    <>
+      <div className="row">
+        <div>
+          <h1>Command Center</h1>
+          <p className="muted">Inquiries, catalog and newsletter activity at a glance.</p>
+        </div>
+        <div className="switch">
+          {[7, 30, 90].map((n) => (
+            <button key={n} aria-pressed={n === days} onClick={() => period(n)}>
+              {n} days
+            </button>
+          ))}
+        </div>
       </div>
-
-      {/* Overview Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Stat cards */}
-        <div className="lg:col-span-3">
-          {loading ? (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="rounded-2xl border border-border bg-surface p-6 animate-pulse" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { label: "Total Views", value: analytics.totalViews, icon: MessageCircle, color: "text-blue-500", bg: "bg-blue-500/10", caption: "Updated for 24 hrs only data" },
-                { label: "Interactions", value: analytics.totalInteractions, icon: CheckCircle2, color: "text-orange-500", bg: "bg-orange-500/10" },
-                { label: "Subscribers", value: subCount, icon: Mail, color: "text-purple-500", bg: "bg-purple-500/10" },
-                { label: "Inquiries", value: inquiries.length, icon: MessageCircle, color: "text-emerald-500", bg: "bg-emerald-500/10" },
-              ].map(({ label, value, icon: Icon, color, bg, caption }) => (
-                <div 
-                  key={label}
-                  className="group min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 flex flex-col justify-center gap-3 hover:border-border/80 transition-all hover:shadow-lg"
-                >
-                  <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                    <div className={`p-3 rounded-xl ${bg}`}>
-                      <Icon className={`h-5 w-5 ${color}`} />
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mt-0.5">{label}</div>
-                      <div className="text-2xl font-black text-foreground">{value}</div>
-                      {caption && (
-                        <div className="text-[9px] font-medium text-orange-500 mt-1 uppercase tracking-wider">{caption}</div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        
-        {/* Main Chart */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          <div className="rounded-2xl border border-border bg-surface p-6 flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-sm font-bold text-foreground">Traffic Overview</h3>
-                <p className="text-xs text-muted-foreground">Track customer interest over time</p>
-              </div>
-            </div>
-            
-            <div className="h-[300px] w-full">
-              {loading ? (
-                <div className="w-full h-full animate-pulse bg-muted rounded-xl" />
-              ) : analytics?.chartData?.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={analytics.chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.2} />
-                      <XAxis 
-                        dataKey="name" 
-                        axisLine={false} 
-                        tickLine={false} 
-                        tick={{ fontSize: 12, fill: 'var(--color-muted-foreground)' }} 
-                        dy={10}
-                      />
-                      <YAxis 
-                        axisLine={false} 
-                        tickLine={false} 
-                        tick={{ fontSize: 12, fill: 'var(--color-muted-foreground)' }} 
-                      />
-                      <Tooltip 
-                        contentStyle={{ borderRadius: '12px', border: '1px solid var(--color-border)', background: 'var(--color-background)' }}
-                      />
-                      <Line type="monotone" dataKey="Views" stroke="#3b82f6" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }} />
-                      <Line type="monotone" dataKey="Inquiries" stroke="#10b981" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
-              ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground font-medium">
-                    No traffic data available.
-                  </div>
-                )}
-            </div>
+      {q.isError && (
+        <p role="alert">
+          Could not load business totals.{" "}
+          <button className="pill" onClick={() => q.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
+      <div className="board">
+        <section className="glass pad stack">
+          <div className="row">
+            <h3>Total inquiries</h3>
+            <ArrowUpRight size={18} />
           </div>
-        </div>
-
-        {/* Recent Inquiries Preview */}
-        <div className="rounded-2xl border border-border bg-surface overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-            <h3 className="text-sm font-bold text-foreground">Recent Inquiries</h3>
-            <Link to="/admin/inquiries" className="text-xs font-bold text-primary hover:opacity-80">View All →</Link>
-          </div>
-          
-          <div className="divide-y divide-border">
-            {loading ? (
-              <div className="p-6 space-y-4">
-                {[...Array(3)].map((_, i) => <div key={i} className="h-12 rounded-lg bg-muted animate-pulse" />)}
-              </div>
-            ) : inquiries.length === 0 ? (
-              <div className="p-12 text-center">
-                <MessageCircle className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">No inquiries yet</p>
-              </div>
+          <span className="number big">{s ? <Count value={s.inquiryCount} /> : "—"}</span>
+          <p className="mini">
+            {latest != null && trend ? (
+              <>
+                <span className="tag">{latest} new</span> in {days} days · {trend.previous} prior
+              </>
             ) : (
-              inquiries.slice(0, 3).map((inq: any) => (
-                <div key={inq.id} className="p-4 px-6 flex items-start gap-4 hover:bg-muted/30 transition-colors">
-                  <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-muted-foreground">{inq.name?.[0]?.toUpperCase()}</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-foreground truncate">{inq.name}</div>
-                    <div className="text-xs text-muted-foreground truncate">{inq.subject}</div>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground shrink-0 mt-1">
-                    {new Date(inq.createdAt).toLocaleDateString()}
-                  </div>
-                </div>
-              ))
+              "All customer requests"
             )}
+          </p>
+          <div className="row">
+            <Link className="action" to="/admin/inquiries">
+              View inquiries <ArrowRight size={15} />
+            </Link>
+            <Link className="pill" to="/admin/analytics">
+              Analytics
+            </Link>
           </div>
+        </section>
+        <div className="metrics">
+          {cards.map(([label, value, Icon, slug]) => (
+            <Link className="glass metric" key={slug} to={`/admin/${slug}`}>
+              <div className="row mini">
+                {label}
+                <Icon size={16} />
+              </div>
+              <span className="number">{value == null ? "—" : <Count value={value} />}</span>
+              <span className="muted">
+                {slug === "analytics"
+                  ? days + " days"
+                  : slug === "products"
+                    ? "Published"
+                    : slug === "subscribers"
+                      ? "Subscribed"
+                      : "Needs attention"}
+              </span>
+            </Link>
+          ))}
         </div>
-      </div>
-
-      {/* Quick links */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: "Manage Products", to: "/admin/products", icon: Package },
-          { label: "Subscribers", to: "/admin/subscribers", icon: Mail },
-        ].map(({ label, to, icon: Icon }) => (
-          <Link
-            key={label}
-            to={to}
-            className="rounded-xl border border-border bg-surface p-4 hover:border-border/80 hover:bg-muted/50 transition-all group"
-          >
-            <Icon className="h-5 w-5 text-primary mb-3" />
-            <div className="text-sm font-bold text-foreground transition-colors">{label}</div>
+        <section className="glass pad">
+          <div className="row">
+            <h3>Site activity</h3>
+            <select
+              aria-label="Chart metric"
+              value={metric}
+              onChange={(e) => select(e.target.value as typeof metric)}
+            >
+              <option>Views</option>
+              <option>Inquiries</option>
+            </select>
+          </div>
+          <p className="muted">
+            {metric === "Views" ? "Page views · Likely bots excluded" : "Daily inquiries"} · Last{" "}
+            {days} days
+          </p>
+          {trend ? (
+            <div style={{ height: 195, marginTop: 14 }}>
+              <ResponsiveContainer>
+                <BarChart data={trend.points}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
+                  <XAxis
+                    dataKey="name"
+                    minTickGap={22}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                  />
+                  <Tooltip
+                    contentStyle={{ background: "var(--card)", borderRadius: 13 }}
+                    cursor={{ fill: "var(--border)" }}
+                  />
+                  <Bar
+                    dataKey={metric}
+                    isAnimationActive={!reduce}
+                    fill="var(--accent-ink)"
+                    radius={[5, 5, 1, 1]}
+                    animationDuration={850}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : t.isError ? (
+            <button className="pill" onClick={() => t.refetch()}>
+              Retry chart
+            </button>
+          ) : (
+            "Loading activity…"
+          )}
+        </section>
+        <div className="stack">
+          <Usage />
+          <Link className="glass pad" to="/admin/newsletter">
+            <div className="row">
+              <h3>Next newsletter</h3>
+              <ArrowUpRight size={17} />
+            </div>
+            <p className="muted">
+              {next
+                ? next.subject +
+                  " · " +
+                  next.scheduledAt?.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) +
+                  " IST"
+                : c.data
+                  ? "No scheduled campaigns"
+                  : "Open campaign manager"}
+            </p>
           </Link>
-        ))}
+        </div>
+        <section className="glass pad wide">
+          <div className="row">
+            <h3>Recent inquiries</h3>
+            <Link className="pill" to="/admin/inquiries">
+              View all <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          <div className="data">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Subject</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {s?.recentInquiries.map((i) => (
+                  <tr key={i.id}>
+                    <td>
+                      <a href={"/admin/inquiries?q=" + encodeURIComponent(i.name)}>{i.name}</a>
+                    </td>
+                    <td>{i.subject}</td>
+                    <td>
+                      <span className="tag">{i.status}</span>
+                    </td>
+                    <td>
+                      {i.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {s && !s.recentInquiries.length && <p>No inquiries yet.</p>}
+          </div>
+        </section>
+        {s && s.groups.length > 0 && (
+          <section className="glass pad" style={{ gridColumn: "1/-1" }}>
+            <h3>Published products by category</h3>
+            <div className="row">
+              <PieChart width={156} height={156}>
+                <Pie
+                  data={s.groups}
+                  dataKey="value"
+                  innerRadius={50}
+                  outerRadius={72}
+                  paddingAngle={2}
+                  isAnimationActive={!reduce}
+                >
+                  {s.groups.map((g, i) => (
+                    <Cell
+                      key={g.name}
+                      fill={["#087564", "#c08948", "#708593", "#463932", "#999c74"][i % 5]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+              <div className="flex flex-wrap flex-1 gap-2">
+                {s.groups.map((g) => (
+                  <span className="tag" key={g.name}>
+                    {g.name} · {g.value}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
       </div>
-    </div>
+    </>
   );
 }

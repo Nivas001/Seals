@@ -12,7 +12,7 @@ export function ContactTab({ initialData, token, onUpdate }: { initialData: any;
     motto: initialData?.motto || "",
     phones: initialData?.phones ? initialData.phones.join(", ") : "",
     emails: initialData?.emails ? initialData.emails.join(", ") : "",
-    address: initialData?.address ? JSON.stringify(initialData.address, null, 2) : "{}",
+    address: initialData?.address || {},
   });
   const [busy, setBusy] = useState(false);
 
@@ -20,23 +20,14 @@ export function ContactTab({ initialData, token, onUpdate }: { initialData: any;
     e.preventDefault();
     setBusy(true);
     try {
-      let parsedAddress = {};
-      try {
-        parsedAddress = JSON.parse(data.address);
-      } catch (e) {
-        toast.error("Invalid JSON format in Address field.");
-        setBusy(false);
-        return;
-      }
-
       await updateContactInfo({
         data: {
           token,
           tagline: data.tagline,
           motto: data.motto,
-          phones: data.phones.split(",").map(s => s.trim()).filter(Boolean),
-          emails: data.emails.split(",").map(s => s.trim()).filter(Boolean),
-          address: parsedAddress,
+          phones: data.phones.split(",").map((s:string) => s.trim()).filter(Boolean),
+          emails: data.emails.split(",").map((s:string) => s.trim()).filter(Boolean),
+          address: data.address,
         }
       });
       toast.success("Contact info updated successfully.");
@@ -83,16 +74,10 @@ export function ContactTab({ initialData, token, onUpdate }: { initialData: any;
           onChange={(e) => setData({ ...data, emails: e.target.value })} 
         />
 
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Address (JSON Format)</label>
-          <Textarea 
-            className="w-full bg-surface border-border focus:border-primary text-foreground font-mono min-h-[150px]"
-            value={data.address} 
-            onChange={(e) => setData({ ...data, address: e.target.value })} 
-          />
-          <p className="text-[10px] text-muted-foreground">Ensure keys like "line1", "city", "state", "country" are used.</p>
-        </div>
-
+        <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <legend className="mb-3 font-semibold">Business address</legend>
+          {Object.entries({line1:'Address line 1',line2:'Address line 2',city:'City',district:'District',state:'State',pincode:'PIN code',country:'Country'}).map(([key,label])=><Input key={key} label={label} value={data.address[key]||''} onChange={e=>setData({...data,address:{...data.address,[key]:e.target.value}})}/>)}
+        </fieldset>
         <Button 
           type="submit" 
           disabled={busy} 

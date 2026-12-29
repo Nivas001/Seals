@@ -1,0 +1,618 @@
+.arka {
+  --background: #f6f4ef;
+  --foreground: #262420;
+  --muted: #e5e2da;
+  --muted-foreground: #605d55;
+  --surface: #ffffff99;
+  --border: #24221f20;
+  --primary: #086659;
+  --primary-foreground: white;
+  --card: #fbfaf7;
+  --card-foreground: var(--foreground);
+  --ink: var(--foreground);
+  --input: var(--border);
+  --rim: #ffffffab;
+  --frost: #fffdf4a8;
+  --sheet: #f5f2e98c;
+  --deep: #24221f;
+  --paper: #fffdf9;
+  --accent-ink: #0a6458;
+  --shadow: 0 10px 30px #30221615, 0 2px 4px #3022160b, inset 0 1px 2px #ffffff82;
+  min-height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  background: #e2dace;
+  color: var(--foreground);
+  font:
+    14px/1.5 "Inter Variable",
+    Inter,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.arka.night {
+  color-scheme: dark;
+  --background: #162525;
+  --surface: #142122ce;
+  --card: #203333;
+  --foreground: #f8f9f7;
+  --muted: #344340;
+  --muted-foreground: #bfcec9;
+  --primary: #166f60;
+  --border: #ffffff28;
+  --rim: #ffffff32;
+  --sheet: #101b1dcc;
+  --frost: #25312fcc;
+  --deep: #f7f6ef;
+  --paper: #15211f;
+  --accent-ink: #80e3c4;
+  --shadow: 0 8px 24px #0002, inset 0 1px 2px #ffffff20;
+  background: #0c171a;
+}
+.arka.opaque {
+  --sheet: var(--background);
+  --frost: var(--card);
+  --surface: var(--card);
+}
+.arka .wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center/cover url("/images/precision.webp");
+  filter: saturate(0.51);
+  transition: opacity 0.3s;
+}
+.arka.wall1 .wall {
+  filter: sepia(0.35) saturate(1.25);
+  transform: scaleX(-1);
+}
+.arka.wall2 .wall {
+  filter: grayscale(0.8) hue-rotate(155deg);
+  background-position: right center;
+}
+.arka.wall3 .wall,
+.arka.night .wall {
+  filter: grayscale(0.6) brightness(0.53) hue-rotate(155deg);
+}
+.arka .glass {
+  border: 1px solid var(--rim);
+  background: var(--frost);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(21px) saturate(115%);
+  border-radius: 22px;
+}
+.arka .workspace {
+  width: min(92%, 1480px);
+  margin: auto;
+  padding: 24px 0 102px;
+}
+.arka
+  :is(.row, .top, .pill, .action, .round, .dock, .rail, .brand, .find, .panel a, .dock a, .rail a) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arka .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.arka .top {
+  padding: 8px 12px;
+  border-radius: 50px;
+  position: relative;
+  z-index: 2;
+}
+.arka .brand {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  margin-right: auto;
+}
+.arka .brand small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.arka .brand img {
+  width: 33px;
+  height: 33px;
+  object-fit: contain;
+}
+.arka :is(.find, .pill, .round, .dock a, .rail a, .panel a, .action) {
+  border-radius: 40px;
+  justify-content: center;
+  min-height: 39px;
+  font-weight: 550;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+  cursor: pointer;
+  font-size: 13px;
+}
+.arka :is(.find, .pill, .round) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0 16px;
+}
+.arka .round {
+  width: 39px;
+  padding: 0;
+}
+.arka .find {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(32%, 395px);
+  justify-content: flex-start;
+  color: var(--muted-foreground);
+}
+.arka kbd {
+  margin-left: auto;
+  font-size: 11px;
+}
+.arka .action,
+.arka .avatar {
+  background: var(--deep);
+  color: var(--paper);
+}
+.arka .action {
+  display: inline-flex;
+  padding: 0 20px;
+  min-height: 43px;
+}
+.arka :is(button, a):hover {
+  cursor: pointer;
+}
+.arka :is(.action, .pill, .round, nav a):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.arka button:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+.arka :focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.arka .desk {
+  border-radius: 35px;
+  margin-top: 15px;
+  padding: clamp(22px, 3.3vw, 54px);
+  padding-top: 32px;
+  background: var(--sheet);
+  min-height: 76vh;
+}
+.arka nav {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  border-radius: 38px !important;
+  padding: 6px;
+  gap: 4px;
+  z-index: 8;
+}
+.arka .rail {
+  left: max(4%, calc(50% - 740px));
+  top: 47%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+}
+.arka .rail a {
+  width: 39px;
+}
+.arka .rail span {
+  display: none;
+}
+.arka .dock a {
+  padding: 0 18px;
+}
+.arka .selected,
+.arka .panel a:hover,
+.arka .switch [aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.arka dialog.panel {
+  margin: auto;
+  max-height: 86dvh;
+  width: min(94%, 430px);
+  padding: 22px;
+  background: var(--card);
+  color: inherit;
+}
+.arka .panel a {
+  justify-content: flex-start;
+  padding: 10px 15px;
+}
+.arka .panel > * {
+  margin: 5px 0;
+}
+.arka dialog::backdrop {
+  background: #10181566;
+  backdrop-filter: blur(8px);
+}
+.arka :is(h3, .number) {
+  font-family: "Inter Variable", sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.arka :is(h1, h2) {
+  font-family: "Lilita One", sans-serif;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.arka h1 {
+  font-size: clamp(30px, 3.6vw, 53px);
+  letter-spacing: -0.018em;
+}
+.arka h2 {
+  font-size: clamp(19px, 1.7vw, 25px);
+}
+.arka h3 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.arka .muted {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.arka .eyebrow {
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+.arka .pad {
+  padding: clamp(16px, 1.65vw, 27px);
+}
+.arka .stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.arka .login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 75px 18px;
+}
+.arka .login > a {
+  position: absolute;
+  top: 22px;
+  left: 4%;
+}
+.arka .login form {
+  display: grid;
+  gap: 17px;
+  width: min(100%, 440px);
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--frost), var(--paper) 35%);
+}
+.arka .login h1 {
+  font-size: 36px;
+}
+.arka .login .muted {
+  margin-top: -12px;
+}
+.arka :is(.login, .panel, .fields) :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: inherit;
+  font: inherit;
+  margin-top: 5px;
+}
+.arka :is(.login, .fields) label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.arka .login input[type="password"] {
+  padding-right: 50px;
+}
+.arka .switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 50px;
+  background: var(--surface);
+  border: 1px solid var(--rim);
+}
+.arka .switch button {
+  border-radius: 32px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.arka .switch button[aria-pressed="true"] {
+  background: var(--deep);
+  color: var(--paper);
+}
+.arka .board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.arka .board > * {
+  min-width: 0;
+}
+.arka .metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.arka .metric {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+  border-radius: 17px;
+  transition: transform 0.25s;
+}
+.arka .metric:hover {
+  transform: translateY(-3px);
+}
+.arka .metric:first-child {
+  background: linear-gradient(135deg, #198676, #065748);
+  color: white;
+}
+.arka .metric:first-child .muted {
+  color: #e4f6f2;
+}
+.arka .number {
+  font-variant-numeric: tabular-nums;
+  display: block;
+  font-size: clamp(27px, 2.4vw, 40px);
+  letter-spacing: -0.06em;
+}
+.arka .big {
+  font-size: clamp(52px, 5vw, 78px);
+}
+.arka .wide {
+  grid-column: span 2;
+}
+.arka .mini {
+  font-size: 12px;
+  font-weight: 600;
+}
+.arka .tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.arka .data {
+  overflow: auto;
+  max-width: 100%;
+}
+.arka table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.arka :is(th, td) {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.arka th {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 550;
+}
+.arka .meter {
+  background: var(--border);
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.arka .meter i {
+  height: 100%;
+  display: block;
+  background: var(--accent-ink);
+  animation: fill 0.9s ease-out;
+  transform-origin: left;
+}
+.arka .desk .bg-surface {
+  background-color: var(--frost);
+  border-color: var(--rim);
+  box-shadow: var(--shadow);
+}
+.arka .desk .text-primary {
+  color: var(--accent-ink);
+}
+.arka .desk .text-zinc-600 {
+  color: var(--muted-foreground);
+}
+.arka .entrance,
+.arka .board > .glass,
+.arka .metric {
+  animation: arrive 0.45s ease-out both;
+}
+.arka .board > :nth-child(3),
+.arka .metric:nth-child(2) {
+  animation-delay: 70ms;
+}
+.arka .board > :nth-child(4),
+.arka .metric:nth-child(3) {
+  animation-delay: 115ms;
+}
+.arka .board > :nth-child(5),
+.arka .metric:nth-child(4) {
+  animation-delay: 155ms;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 1100px) {
+  .arka .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arka nav.rail {
+    display: none !important;
+  }
+  .arka .workspace {
+    width: 96%;
+  }
+}
+@media (max-width: 740px) {
+  .arka .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arka .wide {
+    grid-column: auto;
+  }
+  .arka .workspace {
+    padding: 12px 0 98px;
+  }
+  .arka .desk {
+    padding: 19px 12px;
+    border-radius: 23px;
+  }
+  .arka nav.dock {
+    width: 94%;
+    justify-content: space-around;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .arka .dock a {
+    padding: 7px 9px;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .arka .top .find {
+    position: static;
+    transform: none;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .arka .find :is(span, kbd),
+  .arka .brand img {
+    display: none;
+  }
+  .arka .top {
+    gap: 4px;
+    padding: 7px;
+  }
+  .arka .brand {
+    font-size: 11px;
+  }
+  .arka .round {
+    width: 36px;
+  }
+  .arka .login form {
+    min-width: 0;
+  }
+  .arka .login {
+    grid-template-columns: 100%;
+  }
+  .arka .data td {
+    padding: 10px 6px;
+  }
+  .arka .glass {
+    backdrop-filter: blur(12px);
+  }
+  .arka .board .glass {
+    backdrop-filter: none;
+  }
+  .arka .fields input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arka * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.arka .access-entry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.arka .access-add {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.arka .access-add label {
+  flex: 1 1 250px;
+}
+.arka .google {
+  width: 100%;
+  background: white;
+  color: #202124;
+  font-weight: 600;
+  border: 1px solid #dadce0;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  box-shadow: 0 2px 6px #2316090d;
+  transition: box-shadow 0.2s;
+}
+.arka .google:hover {
+  box-shadow: 0 3px 14px #2316092b;
+}
+.arka .divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.arka .divider:after,
+.arka .divider:before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.arka .entry-options {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.arka .entry-options button:hover {
+  text-decoration: underline;
+}
+.arka .login form {
+  gap: 14px;
+}
+.arka .login [role="status"] {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
