@@ -8,19 +8,22 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/inter"; // admin panel
 import "@fontsource-variable/montserrat";
-import { ErrorBoundary } from "react-error-boundary";
+
 import { CreativeNotFound } from "@/components/site/CreativeNotFound";
 import { logTraffic } from "@/lib/admin";
 import appCss from "../styles.css?url";
+import fontUrl from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
+import headingFontUrl from "@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url";
 import { COMPANY } from "@/data/catalog";
 
 function NotFoundComponent() {
   return <CreativeNotFound />;
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -196,6 +199,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [
+      // Loaded with the page so headings don't change shape after they appear.
+      { rel: "preload", href: fontUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: headingFontUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss, type: "text/css" },
       { rel: "icon", href: "/favicon.png?v=20261006", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=20261006" },
@@ -239,22 +245,29 @@ function RootComponent() {
 
   // Custom Analytics Tracker using non-blocking background task
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !location.pathname.startsWith("/admin")) {
       const sendLog = () => {
         logTraffic({
           data: {
             path: location.pathname,
             userAgent: navigator.userAgent,
-            referrer: document.referrer || "Direct"
+            referrer: document.referrer ? new URL(document.referrer).origin : "Direct"
           }
         }).catch(() => {});
       };
 
-      if ("requestIdleCallback" in window) {
-        (window as any).requestIdleCallback(sendLog, { timeout: 2000 });
-      } else {
-        setTimeout(sendLog, 300);
+      if(document.visibilityState==="visible") {
+        const timer=setTimeout(sendLog,50)
+        return ()=>clearTimeout(timer)
       }
+      const onVisible=()=>{
+        if(document.visibilityState==="visible"){
+          document.removeEventListener("visibilitychange",onVisible)
+          sendLog()
+        }
+      }
+      document.addEventListener("visibilitychange",onVisible)
+      return ()=>document.removeEventListener("visibilitychange",onVisible)
     }
   }, [location.pathname]);
 

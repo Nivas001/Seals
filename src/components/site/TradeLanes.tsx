@@ -1,5 +1,7 @@
+import { officeMap } from "@/data/officeMap";
 import { useId } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/motion";
 import { DOT_STEP, WORLD_DOTS } from "@/data/worldDots";
 
 // Trade network drawn on a dot-matrix world map (land sampled from Natural Earth, public domain).
@@ -15,7 +17,7 @@ export const VIEW = { x: 80, y: 10, w: 272, h: 124 };
 type LabelPos = "top" | "bottom" | "left" | "right";
 type Place = { name: string; x: number; y: number; label: LabelPos; sub?: string };
 
-const HUB = { name: "Hosur", ...px(77.83, 12.74) };
+const HUB = { name: "Hosur", ...px(officeMap.longitude, officeMap.latitude) };
 
 export const SOURCES: Place[] = [
   { name: "Sweden", ...px(11.97, 57.7), label: "top" },
@@ -49,7 +51,7 @@ const BLUE = "#38bdf8";
 
 /** `focus` names a source country (highlights its lane) or "Hosur" (highlights all deliveries). */
 export function TradeLanes({ focus = null, onFocus }: { focus?: string | null; onFocus?: (name: string | null) => void }) {
-  const reduce = !!useReducedMotion();
+  const reduce = !!useReducedMotionSafe();
   const uid = useId().replace(/:/g, "");
 
   const lanes = [

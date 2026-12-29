@@ -422,7 +422,7 @@ export function AIChatbot() {
                     <span>ASK ARKA</span>
                     <Sparkles className="h-3.5 w-3.5 text-brass shrink-0 animate-pulse" />
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-ink/75 font-medium">
+                  <div className="flex items-center gap-1.5 text-xs text-ink/75 font-medium">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
                     <span>Integrated Process Support • Online</span>
                   </div>
@@ -456,7 +456,7 @@ export function AIChatbot() {
                     {/* Contact Card Render */}
                     {msg.contactCard && (
                       <div className="mt-3 space-y-2 border-t border-hairline pt-3 text-ink font-sans">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-brass">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-brass">
                           Direct Contact Channels
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -484,9 +484,9 @@ export function AIChatbot() {
                           <Mail className="h-3.5 w-3.5 text-brass shrink-0" />
                           <span className="truncate">{emails[0]}</span>
                         </a>
-                        <div className="flex items-start gap-2 rounded-xl bg-surface/60 p-2 text-[11px] text-muted-foreground border border-hairline/60">
+                        <div className="flex items-start gap-2 rounded-xl bg-surface/60 p-2 text-xs text-muted-foreground border border-hairline/60">
                           <MapPin className="h-3.5 w-3.5 text-brass shrink-0 mt-0.5" />
-                          <span>Hosur (HQ) &amp; Marakanam (Branch &amp; Manufacturing), Tamil Nadu — Service available globally</span>
+                          <span>Hosur (HQ) &amp; Marakanam (Branch), Tamil Nadu — Service available globally</span>
                         </div>
                         <Link
                           to="/contact"
@@ -502,7 +502,7 @@ export function AIChatbot() {
                     {/* Recommended Products Render */}
                     {msg.products && msg.products.length > 0 && (
                       <div className="mt-3 space-y-2 border-t border-hairline pt-3">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-brass">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-brass">
                           Matching Equipment
                         </div>
                         <div className="space-y-2">
@@ -515,11 +515,11 @@ export function AIChatbot() {
                                 <span className="font-display font-bold text-ink truncate text-xs">
                                   {prod.name}
                                 </span>
-                                <span className="rounded-full bg-brass/15 border border-brass/30 px-2 py-0.5 text-[11px] font-bold text-ink shrink-0">
+                                <span className="rounded-full bg-brass/15 border border-brass/30 px-2 py-0.5 text-xs font-bold text-ink shrink-0">
                                   {prod.categoryName}
                                 </span>
                               </div>
-                              <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
+                              <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
                                 {prod.description}
                               </p>
                               <div className="mt-2 flex items-center gap-2 pt-1">
@@ -530,7 +530,7 @@ export function AIChatbot() {
                                     item: prod.itemSlug,
                                   }}
                                   onClick={() => setOpen(false)}
-                                  className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-hairline bg-background py-2 text-[11px] font-bold text-ink hover:border-ink/40 transition-colors"
+                                  className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-hairline bg-background py-2 text-xs font-bold text-ink hover:border-ink/40 transition-colors"
                                 >
                                   <span>View Specs</span>
                                   <ChevronRight className="h-3 w-3" />
@@ -542,7 +542,7 @@ export function AIChatbot() {
                                     category: prod.categoryName,
                                   }}
                                   onClick={() => setOpen(false)}
-                                  className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-brass/20 border border-brass/40 py-2 text-[11px] font-bold text-ink hover:bg-brass hover:text-white transition-colors"
+                                  className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-brass/20 border border-brass/40 py-2 text-xs font-bold text-ink hover:bg-brass hover:text-white transition-colors"
                                 >
                                   <span>Get Quote ⚡</span>
                                 </Link>
@@ -553,7 +553,7 @@ export function AIChatbot() {
                       </div>
                     )}
                   </div>
-                  <span className="mt-1 px-1 text-[11px] text-muted-foreground/70 font-medium">
+                  <span className="mt-1 px-1 text-xs text-muted-foreground/70 font-medium">
                     {msg.timestamp}
                   </span>
                 </div>
@@ -574,7 +574,7 @@ export function AIChatbot() {
                   <button
                     key={chip.label}
                     onClick={() => handleChipClick(chip.query)}
-                    className="rounded-full border border-hairline bg-background px-3 py-2 text-[11px] font-semibold text-ink/80 shadow-2xs hover:border-brass hover:bg-brass/10 hover:text-ink transition-all whitespace-nowrap"
+                    className="rounded-full border border-hairline bg-background px-3 py-2 text-xs font-semibold text-ink/80 shadow-2xs hover:border-brass hover:bg-brass/10 hover:text-ink transition-all whitespace-nowrap"
                   >
                     {chip.label}
                   </button>

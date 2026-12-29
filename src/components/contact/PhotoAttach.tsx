@@ -65,8 +65,8 @@ export function PhotoAttach({ value, onChange }: { value: Picked[]; onChange: (n
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Photos or drawing (optional)</div>
-        <div className="text-[11px] text-muted-foreground">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Photos or drawing (optional)</div>
+        <div className="text-xs text-muted-foreground">
           {value.length}/{MAX_FILES}
         </div>
       </div>
@@ -89,7 +89,7 @@ export function PhotoAttach({ value, onChange }: { value: Picked[]; onChange: (n
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-1 p-2 text-center">
                     <FileText className="h-6 w-6 text-brass" />
-                    <span className="line-clamp-2 break-all text-[10px] text-muted-foreground">{p.file.name}</span>
+                    <span className="line-clamp-2 break-all text-[11px] text-muted-foreground">{p.file.name}</span>
                   </div>
                 )}
                 <button

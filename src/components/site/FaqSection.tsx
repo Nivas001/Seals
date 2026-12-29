@@ -44,7 +44,7 @@ const FAQ_JSON_LD = JSON.stringify({
 
 export function FaqSection({ className = "" }: { className?: string }) {
   return (
-    <section id="faq" className={`scroll-mt-28 mx-auto max-w-7xl px-5 sm:px-8 ${className}`}>
+    <section id="faq" className={`scroll-mt-28 page-wrap  ${className}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: FAQ_JSON_LD }} />
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div>

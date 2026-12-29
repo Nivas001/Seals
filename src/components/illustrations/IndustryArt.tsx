@@ -1,5 +1,5 @@
+import { useReducedMotionSafe } from "@/lib/motion";
 import type { ReactElement } from "react";
-import { useReducedMotion } from "framer-motion";
 
 /* Illustrations for the Industries page.
    IndustryIcon: one line-drawn icon per sector, drawn on a 48-unit grid with the brand accent as a soft fill.
@@ -125,7 +125,7 @@ const ICONS: Record<IndustryKey, ReactElement> = {
 /* ───────── Hero scene ───────── */
 
 export function PlantScene({ className }: { className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const line = "var(--ink)";
   const soft = "color-mix(in oklab, var(--ink) 6%, var(--surface))";
   const fluid = "color-mix(in oklab, var(--brass) 22%, var(--surface))";

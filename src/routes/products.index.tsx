@@ -1,23 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { PartSearch } from "@/components/site/PartSearch";
+import { PhotoFan } from "@/components/motion/PhotoFan";
+import { PipeFlow } from "@/components/motion/PipeFlow";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { getCategories } from "@/lib/catalog";
 import { CreativePoster } from "@/components/ui/CreativePoster";
 import { PartIllustration } from "@/components/illustrations/PartIllustration";
-import { Reveal, WordReveal, CountUp, SPRING_SOFT, EASE_OUT, morphCategoryPhoto } from "@/lib/motion";
-
-// The hero line-up of parts, drawn in one after another.
-const HERO_PARTS = ["mechanical-seals", "pumps", "bearings", "valves", "springs", "hoses"];
+import { Reveal, WordReveal, morphPhoto, Sheen } from "@/lib/motion";
 
 export const Route = createFileRoute("/products/")({
   head: () => ({
     meta: [
       { title: "Products — Mechanical Seals, Pumps, Bearings & Spares | AARRKKAA Hosur" },
-      { name: "description", content: "Buy pumps, mechanical seals, O-rings, gaskets, silicone, hoses, stainless steel, bearings, springs, valves and couplings from AARRKKAA International, Hosur, Tamil Nadu. Supplied across India and worldwide." },
+      {
+        name: "description",
+        content:
+          "Buy pumps, mechanical seals, O-rings, gaskets, silicone, hoses, stainless steel, bearings, springs, valves and couplings from AARRKKAA International, Hosur, Tamil Nadu. Supplied across India and worldwide.",
+      },
       { property: "og:title", content: "Product Catalog — AARRKKAA International" },
-      { property: "og:description", content: "Pumps, seals, elastomers, stainless steel, hoses and precision components — organised into 12 categories." },
+      {
+        property: "og:description",
+        content:
+          "Pumps, seals, elastomers, stainless steel, hoses and precision components — organised into 12 categories.",
+      },
     ],
   }),
   loader: async () => {
@@ -32,137 +40,99 @@ function ProductsPage() {
   return (
     <div className="min-h-screen bg-background text-ink">
       <Navbar />
-      <main className="pt-32 sm:pt-40">
-        <section className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex items-start sm:items-end justify-between gap-6 flex-col sm:flex-row">
+      <main className="overflow-x-clip pt-28 sm:pt-32">
+        <section className="relative">
+          <PipeFlow className="opacity-70" />
+          <div className="page-wrap relative grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
             <div>
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE_OUT }}
-                className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-                Full catalog
-              </motion.div>
               <h1
-                className="mt-3 font-display font-black leading-[0.98] tracking-[-0.03em] text-ink"
-                style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)" }}
+                className="font-display font-black leading-[0.98] tracking-[-0.03em] text-ink"
+                style={{ fontSize: "clamp(2.5rem, 6vw, 5.5rem)" }}
               >
-                <WordReveal text="Every part. One" delay={0.05} />{" "}
-                <motion.span
-                  initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ ...SPRING_SOFT, delay: 0.3, opacity: { duration: 0.5, delay: 0.3 }, filter: { duration: 0.6, delay: 0.3 } }}
-                  className="inline-block italic text-brass"
-                >
-                  supplier.
-                </motion.span>
+                <WordReveal text="Every part. One" delay={0.05} /> <Sheen>supplier.</Sheen>
               </h1>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4, ease: EASE_OUT }}
-                className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground"
+              <p
+                className="enter mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+                style={{ animationDelay: "0.35s" }}
               >
-                Multiple categories, thousands of line items — pumps, seals,
-                elastomers, stainless steel, hoses, springs and precision
-                components sourced for process reliability.
-              </motion.p>
+                Pumps, seals, elastomers, stainless steel, hoses, springs and precision components
+                sourced for process reliability.
+              </p>
+              <div
+                className="enter relative z-20 mt-7 max-w-xl"
+                style={{ animationDelay: "0.45s" }}
+              >
+                <PartSearch id="products-search" />
+              </div>
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ ...SPRING_SOFT, delay: 0.25 }}
-              className="w-full rounded-3xl border border-hairline bg-surface p-5 shadow-soft sm:w-auto"
-            >
-              <div className="grid grid-cols-6 gap-3 text-ink/80 sm:grid-cols-3 sm:gap-4">
-                {HERO_PARTS.map((slug, i) => (
-                  <motion.div
-                    key={slug}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ ...SPRING_SOFT, delay: 0.35 + i * 0.07 }}
-                    className="grid aspect-square place-items-center rounded-2xl bg-background/80 p-2 sm:h-16 sm:w-16"
-                  >
-                    <PartIllustration slug={slug} animated className="h-full w-full" />
-                  </motion.div>
-                ))}
-              </div>
-              <div className="mt-4 flex items-baseline justify-between gap-6 border-t border-hairline pt-3">
-                <CountUp target={categories.length} className="font-display text-3xl font-black tabular-nums text-ink" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Categories</span>
-              </div>
-            </motion.div>
+            <PhotoFan items={categories} />
           </div>
         </section>
 
-        <section className="mx-auto mt-14 max-w-7xl px-5 sm:px-8">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="page-wrap mt-10 sm:mt-14">
+          <h2 className="sr-only">Product categories</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">
             {categories.map((cat, i) => (
-              <motion.div
-                key={cat.slug}
-                initial={{ opacity: 0, y: 32, scale: 0.97 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ ...SPRING_SOFT, delay: (i % 3) * 0.07, opacity: { duration: 0.45, delay: (i % 3) * 0.07 } }}
-                whileHover={{ y: -6 }}
-              >
-                <Link
-                  to="/products/$category"
-                  params={{ category: cat.slug }}
-                  onClick={morphCategoryPhoto}
-                  className="press group block overflow-hidden rounded-2xl border border-hairline bg-surface transition-shadow duration-500 hover:shadow-lift"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    {cat.image ? (
-                      <img
-                        src={cat.image}
-                        alt={cat.name}
-                        loading={i < 4 ? "eager" : "lazy"}
-                        fetchPriority={i < 4 ? "high" : "auto"}
-                        decoding="async"
-                        className="media-zoom h-full w-full object-cover group-hover:scale-[1.06]"
-                      />
-                    ) : (
-                      <CreativePoster title={cat.name} slug={cat.slug} />
-                    )}
-                  </div>
-                  <div className="flex items-start justify-between gap-3 p-5">
-                    <PartIllustration slug={cat.slug} className="mt-0.5 h-10 w-10 shrink-0 text-ink/70 transition-colors duration-300 group-hover:text-ink" />
-                    <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-xl font-black tracking-tight text-ink">
-                        {cat.name}
-                      </h2>
-                      <p className="mt-1 text-sm leading-snug text-muted-foreground">
-                        {cat.short}
-                      </p>
+              <Reveal tilt delay={(i % 4) * 0.07} key={cat.slug}>
+                <TiltCard className="rounded-3xl">
+                  <Link
+                    to="/products/$category"
+                    params={{ category: cat.slug }}
+                    onClick={morphPhoto}
+                    className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-surface transition-[border-color,box-shadow] duration-300 hover:border-brass/40 hover:shadow-lift"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                      {cat.image ? (
+                        <img
+                          src={cat.image}
+                          alt=""
+                          loading={i < 4 ? "eager" : "lazy"}
+                          decoding="async"
+                          className="media-zoom h-full w-full object-cover group-hover:scale-[1.07]"
+                        />
+                      ) : (
+                        <CreativePoster title={cat.name} slug={cat.slug} />
+                      )}
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-ink">
+                        {cat._count.products} {cat._count.products === 1 ? "item" : "items"}
+                      </span>
                     </div>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.04] text-ink transition group-hover:bg-ink group-hover:text-background">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
+                    <div className="flex flex-1 items-start gap-3 p-4 sm:p-5">
+                      <PartIllustration
+                        slug={cat.slug}
+                        className="mt-0.5 hidden h-10 w-10 shrink-0 text-ink/70 sm:block"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display text-base font-black leading-tight tracking-tight text-ink sm:text-xl">
+                          {cat.name}
+                        </h3>
+                        <p className="mt-1 hidden text-sm leading-snug text-muted-foreground sm:block">
+                          {cat.short}
+                        </p>
+                      </div>
+                      <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-ink transition duration-300 group-hover:rotate-45 group-hover:bg-brass group-hover:text-white sm:grid">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </Link>
+                </TiltCard>
+              </Reveal>
             ))}
-          </div>
-        </section>
-
-        <section className="mx-auto mt-20 mb-20 max-w-4xl px-5 sm:px-8 text-center">
-          <Reveal className="rounded-3xl border border-hairline bg-surface p-6 sm:p-10 md:p-14 flex flex-col items-center shadow-soft">
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-ink mb-4">
-              Looking for our complete inventory?
-            </h2>
-            <p className="text-muted-foreground mb-8 max-w-lg">
-              Explore every single product across all categories organized on one convenient page.
-            </p>
+            {/* Fills the rest of the last row */}
             <Link
               to="/catalog"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-xs sm:px-8 sm:py-4 sm:text-sm font-bold uppercase tracking-wider text-background hover:bg-ink/90 press shadow-md hover:shadow-lg"
+              className={`group relative flex min-h-44 flex-col items-center justify-center overflow-hidden rounded-3xl p-6 text-center text-white ${categories.length % 2 ? "" : "col-span-2"} ${["lg:col-span-4", "lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][categories.length % 4]}`}
+              style={{ background: "var(--gradient-brand)" }}
             >
-              View Full Catalog
+              <PipeFlow tone="dark" />
+              <span className="relative font-display text-xl font-black leading-tight tracking-tight sm:text-4xl">
+                See every product on one page
+              </span>
+              <span className="relative mt-4 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-ink">
+                Full catalog <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
             </Link>
-          </Reveal>
+          </div>
         </section>
       </main>
       <Footer />

@@ -7,6 +7,9 @@ import { getProductPageData, getCategories, getContactInfo } from "@/lib/catalog
 import { absoluteImage } from "@/lib/media";
 import { CreativeNotFound } from "@/components/site/CreativeNotFound";
 import { CreativePoster } from "@/components/ui/CreativePoster";
+import { AddToQuote } from "@/components/site/QuoteList";
+import { PipeFlow } from "@/components/motion/PipeFlow";
+import { CATEGORY_MORPH, WordReveal, morphPhoto } from "@/lib/motion";
 
 import { UnobtainiumPumpEasterEgg } from "@/components/site/easter-eggs/UnobtainiumPump";
 import { AntiGravityBearingEasterEgg } from "@/components/site/easter-eggs/AntiGravityBearing";
@@ -135,7 +138,7 @@ function ItemPage() {
     <div className="min-h-screen bg-background text-ink">
       <Navbar />
       <main className="pt-28 sm:pt-32">
-        <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="page-wrap">
           <nav aria-label="Breadcrumb" className="text-[12px] text-muted-foreground">
             <Link to="/" className="inline-block py-2 hover:text-ink">Home</Link>
             <span className="mx-1.5">/</span>
@@ -152,9 +155,9 @@ function ItemPage() {
             <span className="text-ink">{d.name}</span>
           </nav>
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
             <div>
-              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" />
                 {c.name}
               </div>
@@ -162,7 +165,7 @@ function ItemPage() {
                 className="mt-3 font-display font-black leading-[0.98] tracking-[-0.03em] text-ink"
                 style={{ fontSize: "clamp(2.25rem, 5.2vw, 4.25rem)" }}
               >
-                {d.name}
+                <WordReveal key={d.slug} text={d.name} delay={0.05} />
               </h1>
               <p className="mt-4 text-lg font-medium text-ink/80">{d.tagline}</p>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
@@ -177,6 +180,7 @@ function ItemPage() {
                 >
                   Request a quote <ArrowRight className="h-4 w-4" />
                 </Link>
+                <AddToQuote size="lg" className="!h-auto !px-5 !py-3" label="Add to quote list" item={{ slug: d.slug, name: d.name, category: c.name, categorySlug: c.slug, image: d.image || c.image }} />
                 <a
                   href={`tel:${phone.replace(/\s+/g, "")}`}
                   className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-5 py-3 text-sm font-semibold text-ink hover:bg-white"
@@ -197,6 +201,8 @@ function ItemPage() {
                 <img
                   src={d.image || c.image}
                   alt={`${d.name} — ${c.name}`}
+                  data-morph-target=""
+                  style={{ viewTransitionName: CATEGORY_MORPH }}
                   className="h-full w-full object-cover"
                   width={1200}
                   height={900}
@@ -207,22 +213,24 @@ function ItemPage() {
               ) : (
                 <CreativePoster title={d.name} />
               )}
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 hidden sm:block rounded-2xl border border-white/40 bg-white/70 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 backdrop-blur">
-                {d.image ? `Product photo · ${d.name}` : `Representative image · ${c.name}`}
-              </div>
+              {!d.image && c.image && (
+                <div className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-ink/75">
+                  Representative photo of our {c.name.toLowerCase()} range
+                </div>
+              )}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto mt-10 max-w-7xl px-5 sm:px-8">
+        <section className="page-wrap mt-10 ">
           <TrustPoints />
         </section>
 
         {/* Bento: specs + benefits + applications */}
-        <section className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+        <section className="page-wrap mt-16 sm:mt-16">
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-[1.5rem] border border-hairline bg-surface p-6 shadow-soft lg:col-span-2">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
                 Specifications
               </div>
               <h2 className="mt-1 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">
@@ -230,8 +238,8 @@ function ItemPage() {
               </h2>
               <dl className="mt-6 divide-y divide-hairline">
                 {d.specs.map((s: any) => (
-                  <div key={s.label} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  <div key={s.label} className="grid grid-cols-1 gap-1 px-2 py-3 transition-colors hover:bg-brass/[0.06] sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                       {s.label}
                     </dt>
                     <dd className="break-words text-sm font-medium text-ink">{s.value}</dd>
@@ -244,7 +252,7 @@ function ItemPage() {
             </div>
 
             <div className="rounded-[1.5rem] border border-hairline bg-ink p-6 text-background shadow-soft">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
                 Key benefits
               </div>
               <h2 className="mt-1 font-display text-2xl font-black tracking-tight sm:text-3xl">
@@ -262,8 +270,8 @@ function ItemPage() {
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+            <div className={`rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-1 ${d.applications.length ? "" : "hidden"}`}>
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
                 Applications
               </div>
               <h3 className="mt-1 font-display text-xl font-black tracking-tight text-ink">
@@ -273,7 +281,7 @@ function ItemPage() {
                 {d.applications.map((a: any) => (
                   <span
                     key={a.text}
-                    className="rounded-full border border-hairline bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/70"
+                    className="rounded-full border border-hairline bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-ink/70"
                   >
                     {a.text}
                   </span>
@@ -285,7 +293,7 @@ function ItemPage() {
               <div className="rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-2">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+                    <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
                       In the same range
                     </div>
                     <h3 className="mt-1 font-display text-xl font-black tracking-tight text-ink">
@@ -295,7 +303,7 @@ function ItemPage() {
                   <Link
                     to="/products/$category"
                     params={{ category: c.slug }}
-                    className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 hover:text-ink"
+                    className="text-xs font-semibold uppercase tracking-[0.08em] text-ink/70 hover:text-ink"
                   >
                     View all →
                   </Link>
@@ -320,7 +328,7 @@ function ItemPage() {
         </section>
 
         {/* Related categories */}
-        <section className="mx-auto mt-20 max-w-7xl px-5 sm:mt-28 sm:px-8">
+        <section className="page-wrap mt-14 sm:mt-20">
           <h2 className="font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">
             Related categories
           </h2>
@@ -330,7 +338,8 @@ function ItemPage() {
                 key={o.slug}
                 to="/products/$category"
                 params={{ category: o.slug }}
-                className="group overflow-hidden rounded-2xl border border-hairline bg-surface"
+                onClick={morphPhoto}
+                className="press group overflow-hidden rounded-3xl border border-hairline bg-surface hover:border-brass/40 hover:shadow-lift"
               >
                 <div className="relative aspect-[5/3] overflow-hidden">
                   {o.image ? (
@@ -356,9 +365,10 @@ function ItemPage() {
         </section>
 
         {/* CTA */}
-        <section className="mx-auto mt-20 max-w-7xl px-5 sm:mt-28 sm:px-8">
-          <div className="overflow-hidden rounded-[1.75rem] border border-hairline bg-ink p-8 text-background shadow-lift sm:p-12">
-            <div className="grid gap-6 sm:grid-cols-[1.4fr_1fr] sm:items-end">
+        <section className="page-wrap mt-14 sm:mt-20">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-ink p-8 text-background shadow-lift sm:p-12">
+            <PipeFlow tone="dark" />
+            <div className="relative grid gap-6 sm:grid-cols-[1.4fr_1fr] sm:items-end">
               <div>
                 <h3 className="font-display text-2xl font-black tracking-tight sm:text-4xl">
                   Need this {d.name.toLowerCase()} for your line?
@@ -371,7 +381,7 @@ function ItemPage() {
                 <Link
                   to="/contact"
                   search={{ category: c.name, product: d.name }}
-                  className="inline-flex items-center gap-2 rounded-full bg-brass px-5 py-3 text-sm font-semibold text-ink hover:bg-brass/90"
+                  className="inline-flex items-center gap-2 rounded-full bg-brass px-5 py-3 text-sm font-semibold text-white hover:bg-brass/90"
                 >
                   Send enquiry <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -390,7 +400,7 @@ function ItemPage() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-background/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{c.name}</div>
+            <div className="truncate text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{c.name}</div>
             <div className="truncate font-display text-base font-black text-ink">{d.name}</div>
           </div>
           <Link

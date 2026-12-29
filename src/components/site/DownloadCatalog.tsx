@@ -107,7 +107,7 @@ export function DownloadCatalog({
       style={inlineStyle}
       aria-label="Download AARRKKAA product catalog (PDF)"
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         {state === "idle" && (
           <motion.span
             key="idle"

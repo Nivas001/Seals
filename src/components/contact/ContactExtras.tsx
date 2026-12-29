@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { Reveal } from "@/lib/motion";
 import { Mail, MessageCircle, Phone, Send, Search, PackageCheck } from "lucide-react";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -22,7 +22,7 @@ export function QuickContact({ phone = "+91 78069 36475", email = "aarrkkaainter
           >
             <it.icon className="h-6 w-6 shrink-0" />
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] opacity-70">{it.label}</span>
+              <span className="block text-xs font-semibold uppercase tracking-[0.08em] opacity-70">{it.label}</span>
               <span className="block truncate font-display text-base font-bold sm:text-lg">{it.value}</span>
             </span>
           </a>
@@ -40,18 +40,14 @@ export function WhatHappensNext() {
     { icon: PackageCheck, t: "You confirm, we dispatch", d: "Packed and shipped from Hosur or a regional branch, on the timeline you need." },
   ];
   return (
-    <section className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+    <section className="page-wrap mt-16 sm:mt-16">
       <h2 className="font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
         What happens after you send.
       </h2>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (
-          <motion.li
+          <Reveal as="li" delay={i * 0.1}
             key={s.t}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -50px 0px" }}
-            transition={{ duration: 0.5, delay: i * 0.1, ease }}
             className="relative rounded-3xl border border-hairline bg-surface p-6"
           >
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brass/10 text-brass">
@@ -62,7 +58,7 @@ export function WhatHappensNext() {
               {s.t}
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{s.d}</p>
-          </motion.li>
+          </Reveal>
         ))}
       </ol>
     </section>

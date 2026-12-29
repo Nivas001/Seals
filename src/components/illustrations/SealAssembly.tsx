@@ -3,15 +3,13 @@ import {
   easeInOut,
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
-} from "framer-motion";
+  type MotionValue } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { Reveal } from "@/lib/motion";
+import { Reveal, useReducedMotionSafe } from "@/lib/motion";
 
 /* Signature moment for the home page: an exploded single-spring mechanical seal that
    slides into its seal chamber as the visitor scrolls, in the order a fitter builds it.
@@ -514,7 +512,7 @@ function useSlide(p: Part, progress: MotionValue<number>) {
 export function SealAssembly({ showMore = true }: { showMore?: boolean } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 40%"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.6 });
   const still = useMotionValue(0);
@@ -550,11 +548,11 @@ export function SealAssembly({ showMore = true }: { showMore?: boolean } = {}) {
   const stop = (c: string, o: number) => <stop offset={o} stopColor={c} />;
 
   return (
-    <section id="anatomy" className="scroll-mt-28 mx-auto mt-24 max-w-7xl px-5 sm:mt-32 sm:px-8">
+    <section id="anatomy" className="scroll-mt-28 page-wrap mt-16 sm:mt-24">
       <div className="relative overflow-hidden rounded-[2rem] border border-hairline bg-surface px-5 pb-8 pt-10 sm:px-12 sm:pb-12 sm:pt-14">
         <div className="grid-background pointer-events-none opacity-60" />
         <Reveal className="relative max-w-2xl">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
             Inside a mechanical seal
           </span>
           <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
@@ -882,12 +880,12 @@ export function SealAssembly({ showMore = true }: { showMore?: boolean } = {}) {
               className="-m-2 cursor-default rounded-xl p-2 text-sm outline-none transition-colors hover:bg-ink/[0.03] focus-visible:ring-2 focus-visible:ring-brass/50"
             >
               <div className="flex items-center gap-2 font-bold text-ink">
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brass text-[11px] font-extrabold tabular-nums text-white">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brass text-xs font-extrabold tabular-nums text-white">
                   {p.n}
                 </span>
                 {p.name}
               </div>
-              <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-brass/90">
+              <div className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-brass/90">
                 {p.mat === "steel" ? (p.n === 5 ? "Stainless steel" : p.sub) : p.sub}
               </div>
               <p className="mt-1 leading-snug text-muted-foreground">{p.note}</p>

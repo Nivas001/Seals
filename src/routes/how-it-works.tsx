@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { PipeFlow } from "@/components/motion/PipeFlow";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { SealAssembly } from "@/components/illustrations/SealAssembly";
 import { PUMP, TOPICS_AFTER_SEAL, type Topic } from "@/components/illustrations/HowItWorks";
-import { Reveal } from "@/lib/motion";
+import { Reveal, useReducedMotionSafe, Sheen } from "@/lib/motion";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
@@ -36,11 +37,11 @@ function HowItWorksPage() {
     <div className="min-h-screen bg-background font-sans text-ink">
       <Navbar />
       <main className="overflow-x-clip pt-28 sm:pt-32">
-        <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="page-wrap">
           <Reveal className="max-w-3xl">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">How it works</span>
-            <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.035em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
-              See how the parts in your plant <span className="italic text-brass">actually work.</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">How it works</span>
+            <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.03em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
+              See how the parts in your plant <Sheen>actually work.</Sheen>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Five parts we supply every day, explained in a scroll. Keep scrolling and each drawing moves.
@@ -49,7 +50,7 @@ function HowItWorksPage() {
           <nav aria-label="Topics" className="mt-8 flex flex-wrap gap-2">
             {NAV.map((n, i) => (
               <a key={n.id} href={`#${n.id}`} className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink/80 transition hover:border-brass/50 hover:text-ink">
-                <span className="font-mono text-[11px] text-brass">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-mono text-xs text-brass">{String(i + 1).padStart(2, "0")}</span>
                 {n.label}
               </a>
             ))}
@@ -64,9 +65,9 @@ function HowItWorksPage() {
           <ScrollTopic key={t.id} topic={t} index={i + 3} />
         ))}
 
-        <section className="mx-auto mt-20 max-w-7xl px-5 pb-20 sm:mt-28 sm:px-8 sm:pb-28">
+        <section className="page-wrap mt-14 pb-20 sm:mt-20 sm:pb-28">
           <Reveal className="relative overflow-hidden rounded-[2rem] bg-[#0a1020] p-8 text-white sm:p-12">
-            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-500/25 blur-3xl" />
+            <PipeFlow tone="dark" />
             <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
               <div>
                 <h2 className="font-display text-3xl font-black leading-tight sm:text-4xl">Need one of these, or a spare for it?</h2>
@@ -96,7 +97,7 @@ function HowItWorksPage() {
    it becomes a normal section showing the finished drawing and every step. */
 function ScrollTopic({ topic, index }: { topic: Topic; index: number }) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.5 });
   const still = useMotionValue(1);
@@ -110,9 +111,9 @@ function ScrollTopic({ topic, index }: { topic: Topic; index: number }) {
   return (
     <section ref={ref} id={topic.id} className={reduce ? "py-16 sm:py-24" : "relative h-[280vh]"}>
       <div className={reduce ? "" : "sticky top-0 flex h-[100svh] items-center pb-4 pt-20 sm:pt-24"}>
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+        <div className="page-wrap grid w-full items-center gap-5  lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
           <div className="order-2 lg:order-1">
-            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brass">
               <span className="font-mono">{String(index).padStart(2, "0")}</span> {topic.eyebrow}
             </span>
             <h2 className="mt-2 font-display text-3xl font-black leading-[1.02] tracking-tight sm:mt-3 sm:text-5xl">{topic.title}</h2>
@@ -124,7 +125,7 @@ function ScrollTopic({ topic, index }: { topic: Topic; index: number }) {
                 return (
                   <li key={s.t} className={`rounded-2xl border p-3 transition duration-300 sm:p-4 ${on ? "border-brass/30 bg-brass/[0.06]" : "border-transparent"}`}>
                     <div className="flex items-center gap-3">
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold tabular-nums transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
+                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
                       <span className={`text-sm font-bold transition sm:text-base ${on ? "text-ink" : "text-ink/45"}`}>{s.t}</span>
                     </div>
                     <p className={`ml-9 text-sm leading-snug text-muted-foreground ${on ? "mt-1.5 block" : "hidden sm:mt-1 sm:line-clamp-1 sm:block sm:opacity-50"}`}>{s.d}</p>

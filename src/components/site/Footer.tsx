@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, Phone, MapPin, FileDown, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, MapPin, FileDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getCategories, getContactInfo } from "@/lib/catalog";
 import { CATEGORIES, COMPANY, getOfficeLocations } from "@/data/catalog";
@@ -31,10 +31,10 @@ export function Footer() {
   const contactInfo = mounted ? dbContactInfo : undefined;
   const phones = contactInfo?.phones?.length ? contactInfo.phones : COMPANY.phones;
   const emails = contactInfo?.emails?.length ? contactInfo.emails : COMPANY.emails;
-  const locations = getOfficeLocations(contactInfo?.address);
+  const offices = getOfficeLocations(contactInfo?.address);
 
   return (
-    <footer className="mt-24 relative overflow-hidden border-t border-hairline bg-surface">
+    <footer className="mt-16 relative overflow-hidden border-t border-hairline bg-surface">
       {/* Top accent border */}
       <div
         className="absolute inset-x-0 top-0 h-px"
@@ -53,9 +53,9 @@ export function Footer() {
         style={{ background: "var(--surface)", filter: "blur(80px)" }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-24 pt-8 sm:px-8 sm:py-16">
+      <div className="relative page-wrap pb-24 pt-8 sm:py-14">
         {/* Catalog download CTA */}
-        <div className="mb-14 hidden flex-col items-start justify-between gap-5 rounded-3xl border border-hairline bg-background p-6 backdrop-blur-sm sm:flex sm:flex-row sm:items-center sm:p-8">
+        <div className="mb-8 hidden flex-col items-start justify-between gap-5 rounded-3xl border border-hairline bg-background p-6 backdrop-blur-sm sm:flex sm:flex-row sm:items-center sm:p-8">
           <div className="flex items-start gap-4">
             <span
               aria-hidden
@@ -65,7 +65,7 @@ export function Footer() {
               <FileDown className="h-5 w-5 text-ink" strokeWidth={2.25} />
             </span>
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
                 Product catalog · PDF
               </div>
               <h4 className="mt-1 text-lg font-semibold tracking-tight text-ink sm:text-xl">
@@ -82,7 +82,7 @@ export function Footer() {
         {/* How things work: quick links into the explainer page */}
         <div className="mb-10 flex flex-col gap-4 rounded-2xl border border-hairline bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">How things work</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">How things work</div>
             <p className="mt-1 text-sm text-muted-foreground">Scroll-through explainers of the parts we supply.</p>
           </div>
           <ul className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ export function Footer() {
 
           {/* Products */}
           <div className="hidden sm:block">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Products
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -150,7 +150,7 @@ export function Footer() {
 
           {/* Company */}
           <div className="hidden sm:block">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Company
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -164,7 +164,7 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Reach us
             </h4>
             <ul className="mt-4 space-y-3 text-sm text-ink/60">
@@ -180,28 +180,13 @@ export function Footer() {
                   <a href={`mailto:${e}`} className="inline-block min-w-0 break-all py-2 transition-colors hover:text-ink">{e}</a>
                 </li>
               ))}
-              {locations.map((loc) => (
-                <li key={loc.id} className="flex items-start gap-2 pt-1">
+              {offices.map((o) => (
+                <li key={o.id} className="flex items-start gap-2 pt-1">
                   <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brass">
-                      {loc.label}
-                    </div>
-                    <a
-                      href={loc.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group mt-0.5 block leading-relaxed transition-colors hover:text-ink"
-                    >
-                      {loc.lines.map((line, idx) => (
-                        <span key={line}>
-                          {line}
-                          {idx < loc.lines.length - 1 && " "}
-                        </span>
-                      ))}
-                      <ArrowUpRight className="ml-1 inline-block h-3.5 w-3.5 text-brass/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brass" />
-                    </a>
-                  </div>
+                  <a href={o.mapsUrl} target="_blank" rel="noopener noreferrer" className="leading-relaxed transition-colors hover:text-ink">
+                    <span className="block font-semibold text-ink/85">{o.shortCity}: {o.label.toLowerCase()}</span>
+                    {o.full}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -210,7 +195,7 @@ export function Footer() {
 
         {/* Local buying pages: crawlable links on every page for "buy X in Hosur" searches */}
         <nav aria-label="Buy in Hosur" className="mt-8 border-t border-hairline pt-6 sm:mt-12">
-          <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             Buy in Hosur
           </h4>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
@@ -227,7 +212,9 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-center mt-8 gap-3 text-xs text-muted-foreground sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:border-t sm:border-hairline sm:pt-6">
           <p><Link to="/override" className="cursor-default hover:text-red-500/20 transition-colors duration-1000">©</Link> {new Date().getFullYear()} AARRKKAA International. All rights reserved.</p>
-          <p className="hidden sm:block">Head office in Hosur · Branch &amp; manufacturing unit in Marakanam · Service available globally</p>
+          <p className="hidden sm:block">
+            Head office in Hosur. Branch office in Marakanam. Service available globally.
+          </p>
         </div>
       </div>
     </footer>

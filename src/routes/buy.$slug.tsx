@@ -1,3 +1,4 @@
+import { OfficeMapLink } from "@/components/site/OfficeMapLink";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
@@ -9,7 +10,6 @@ import { CATEGORIES, COMPANY } from "@/data/catalog";
 import { HOSUR_AREAS, SEO_PAGES, getSeoPage } from "@/data/seoPages";
 
 const SITE_URL = "https://www.aarrkkaa.com";
-const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=AARRKKAA+International+Arasanatti+Hosur";
 
 type Group = {
   slug: string;
@@ -17,6 +17,8 @@ type Group = {
   materials?: string[];
   brands?: string[];
   items: Array<{ name: string; slug?: string }>;
+  /** False when the category is not in the live catalogue, so it has no page to link to. */
+  live: boolean;
 };
 
 // Live products from the admin database, falling back to the static catalog if the DB is unreachable.
@@ -26,6 +28,7 @@ async function loadGroup(slug: string): Promise<Group | null> {
     const cat: any = await getCategoryWithProducts({ data: { slug } });
     if (cat?.products?.length) {
       return {
+        live: true,
         slug: cat.slug,
         name: cat.name,
         materials: fallback?.materials,
@@ -37,17 +40,17 @@ async function loadGroup(slug: string): Promise<Group | null> {
     console.error("[buy] category load failed", slug, err);
   }
   if (!fallback) return null;
-  return { slug, name: fallback.name, materials: fallback.materials, brands: fallback.brands, items: fallback.items.map((name) => ({ name })) };
+  return { live: false, slug, name: fallback.name, materials: fallback.materials, brands: fallback.brands, items: fallback.items.map((name) => ({ name })) };
 }
 
 async function loadHubGroups(): Promise<Group[]> {
   try {
     const cats: any[] = await getCategories();
-    if (cats?.length) return cats.map((c) => ({ slug: c.slug, name: c.name, items: [] }));
+    if (cats?.length) return cats.map((c) => ({ slug: c.slug, name: c.name, items: [], live: true }));
   } catch (err) {
     console.error("[buy] categories load failed", err);
   }
-  return CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, items: [] }));
+  return CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, items: [], live: true }));
 }
 
 export const Route = createFileRoute("/buy/$slug")({
@@ -124,12 +127,12 @@ function BuyPage() {
       <Navbar />
       <main className="overflow-x-clip pt-28 sm:pt-32">
         {/* Hero */}
-        <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="page-wrap">
           <nav aria-label="Breadcrumb" className="text-[12px] text-muted-foreground">
             <Link to="/" className="inline-block py-2 hover:text-ink">Home</Link>
             <span className="mx-1.5">/</span>
             <Link to="/products" className="inline-block py-2 hover:text-ink">Products</Link>
-            {page.category && (
+            {page.category && groups[0]?.live && (
               <>
                 <span className="mx-1.5">/</span>
                 <Link to="/products/$category" params={{ category: page.category }} className="inline-block py-2 hover:text-ink">
@@ -143,7 +146,7 @@ function BuyPage() {
 
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
             <div>
-              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 text-brass" aria-hidden />
                 Hosur · Krishnagiri · Bengaluru
               </div>
@@ -195,20 +198,15 @@ function BuyPage() {
                   <a href={`mailto:${COMPANY.emails[1]}`} className="inline-block break-all py-1 text-ink/70 hover:text-ink">{COMPANY.emails[1]}</a>
                 </li>
               </ul>
-              <a
-                href={MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brass underline-offset-4 hover:underline"
-              >
+              <OfficeMapLink className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brass underline-offset-4 hover:underline">
                 Get directions on Google Maps <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </a>
+              </OfficeMapLink>
             </aside>
           </div>
         </section>
 
         {/* What you can buy */}
-        <section className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+        <section className="page-wrap mt-16 sm:mt-16">
           <h2 className="font-display text-3xl font-black tracking-tight text-ink sm:text-4xl">
             {page.category ? `${page.product} you can buy from us` : "What you can buy from us in Hosur"}
           </h2>
@@ -240,6 +238,7 @@ function BuyPage() {
                       {g.materials?.length ? <>Materials: <span className="font-semibold text-ink">{g.materials.join(", ")}</span>.</> : null}
                     </p>
                   )}
+                  {g.live && (
                   <Link
                     to="/products/$category"
                     params={{ category: g.slug }}
@@ -247,6 +246,7 @@ function BuyPage() {
                   >
                     See the full {g.name.toLowerCase()} range <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
+                  )}
                 </div>
               ))}
             </div>
@@ -268,7 +268,7 @@ function BuyPage() {
         </section>
 
         {/* Why buy here + delivery areas */}
-        <section className="mx-auto mt-16 grid max-w-7xl gap-6 px-5 sm:mt-24 sm:px-8 lg:grid-cols-2">
+        <section className="page-wrap mt-16 grid gap-6 sm:mt-16 lg:grid-cols-2">
           <div className="rounded-3xl border border-hairline bg-surface p-6 sm:p-8">
             <h2 className="font-display text-2xl font-black tracking-tight">Why plants in Hosur buy from us</h2>
             <ul className="mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
@@ -294,7 +294,7 @@ function BuyPage() {
         </section>
 
         {/* FAQ */}
-        <section className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+        <section className="page-wrap mt-16 sm:mt-16">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
               <h2 className="font-display text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-4xl">
@@ -318,7 +318,7 @@ function BuyPage() {
         </section>
 
         {/* Other local pages (internal links help Google find and rank each page) */}
-        <section className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+        <section className="page-wrap mt-16 sm:mt-16">
           <h2 className="font-display text-2xl font-black tracking-tight text-ink">Also buy in Hosur</h2>
           <ul className="mt-5 flex flex-wrap gap-2">
             {others.map((p) => (

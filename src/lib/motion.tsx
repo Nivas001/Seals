@@ -1,10 +1,19 @@
-import { motion, useInView, useReducedMotion, animate, type Variants } from "framer-motion";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useInView, useReducedMotion, animate } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ElementType,
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 /* Shared motion language for the public site.
    One easing curve and two springs, so every reveal, hover and transition feels like the same hand made it.
-   Reduced motion is handled globally by <MotionConfig reducedMotion="user"> in __root.tsx:
-   transforms are dropped and only opacity animates. */
+   Entrances are CSS (Reveal, WordReveal, .enter) so they stay smooth while the page is loading;
+   framer-motion drives what follows the pointer, the scroll position or a layout change. */
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -14,29 +23,15 @@ export const SPRING_SOFT = { type: "spring", stiffness: 140, damping: 22, mass: 
 /** Quick spring for hover and press feedback. */
 export const SPRING_SNAPPY = { type: "spring", stiffness: 420, damping: 30 } as const;
 
-export const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: {
-      ...SPRING_SOFT,
-      opacity: { duration: 0.5, ease: EASE_OUT },
-      filter: { duration: 0.5, ease: EASE_OUT },
-    },
-  },
-};
-
 /** View-transition name shared by the tapped category photo and the category page header. */
 export const CATEGORY_MORPH = "cat-hero";
 
 /**
- * onClick for a category card link: names only the tapped card's photo, so that one photo
- * morphs into the category header while the rest of the page fades. Cards never carry the
+ * onClick for a category or product card link: names only the tapped card's photo, so that one
+ * photo morphs into the next page's header while the rest of the page fades. Cards never carry the
  * name otherwise; a list of named photos would all fly to the next page at once.
  */
-export function morphCategoryPhoto(e: MouseEvent<HTMLElement>) {
+export function morphPhoto(e: MouseEvent<HTMLElement>) {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   document.querySelectorAll<HTMLElement>("[data-morph-source]").forEach((el) => {
     el.style.viewTransitionName = "";
@@ -46,41 +41,81 @@ export function morphCategoryPhoto(e: MouseEvent<HTMLElement>) {
   document.querySelectorAll<HTMLElement>("[data-morph-target]").forEach((el) => {
     el.style.viewTransitionName = "none";
   });
-  const img = e.currentTarget.querySelector("img");
+  // Cards with a stretched link keep the photo beside the link; they mark their root.
+  const img = (e.currentTarget.closest("[data-morph-card]") ?? e.currentTarget).querySelector(
+    "img",
+  );
   if (!img) return;
   img.style.viewTransitionName = CATEGORY_MORPH;
   img.setAttribute("data-morph-source", "");
 }
 
-export const staggerParent = (stagger = 0.07, delayChildren = 0): Variants => ({
-  hidden: {},
-  show: { transition: { staggerChildren: stagger, delayChildren } },
-});
+/** Kept name for existing category links. */
+export const morphCategoryPhoto = morphPhoto;
 
-/** Fades, lifts and un-blurs its children once they scroll into view. */
+/**
+ * useReducedMotion that agrees with the server on the first render. The server cannot know the
+ * visitor's setting; reading it during hydration rebuilt whole pages and left sections blank.
+ */
+export function useReducedMotionSafe() {
+  const reduce = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready && !!reduce;
+}
+
+/**
+ * Plays an entrance the first time its content scrolls into view.
+ * The server HTML is fully visible; only content still below the screen is hidden once the page is
+ * running, so nothing stays blank if scripts are slow or fail. The movement itself is CSS.
+ */
 export function Reveal({
   children,
   className,
+  style,
   delay = 0,
-  as = "div",
+  as: Tag = "div",
+  tilt = false,
+  ...rest
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
+  style?: CSSProperties;
   delay?: number;
-  as?: "div" | "section" | "li" | "header";
-}) {
-  const Comp = motion[as];
+  as?: ElementType;
+  /** Swings up from a slight backwards lean, for cards. */
+  tilt?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, "children">) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) return;
+    el.dataset.reveal = "wait";
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.reveal = "in";
+        io.disconnect();
+      },
+      // The tall top margin also catches what a fast scroll or anchor link jumped straight past.
+      { rootMargin: "100000px 0px -8% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      delete el.dataset.reveal;
+    };
+  }, []);
   return (
-    <Comp
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      variants={revealVariants}
-      transition={{ delay }}
+    <Tag
+      ref={ref}
+      className={`${tilt ? "reveal-tilt " : ""}${className ?? ""}`}
+      style={{ ...style, "--reveal-delay": `${delay}s` } as CSSProperties}
+      {...rest}
     >
       {children}
-    </Comp>
+    </Tag>
   );
 }
 
@@ -94,38 +129,38 @@ export function WordReveal({
   className?: string;
   delay?: number;
 }) {
-  const words = text.split(" ");
   return (
-    <motion.span
-      className={className}
-      initial="hidden"
-      animate="show"
-      variants={staggerParent(0.06, delay)}
-      aria-label={text}
-    >
-      {words.map((w, i) => (
+    <span className={className} aria-label={text} role="text">
+      {text.split(" ").map((w, i, all) => (
         <span
           key={i}
           aria-hidden
-          className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom"
+          className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom"
         >
-          <motion.span
-            className="inline-block"
-            variants={{
-              hidden: { y: "105%", opacity: 0 },
-              show: {
-                y: "0%",
-                opacity: 1,
-                transition: { ...SPRING_SOFT, opacity: { duration: 0.35 } },
-              },
-            }}
+          <span
+            className="enter-word inline-block"
+            style={{ animationDelay: `${delay + i * 0.06}s` }}
           >
             {w}
-            {i < words.length - 1 ? " " : ""}
-          </motion.span>
+            {i < all.length - 1 ? "\u00a0" : ""}
+          </span>
         </span>
       ))}
-    </motion.span>
+    </span>
+  );
+}
+
+/** Accent words in the brand gradient, with one sweep of light when they come into view. */
+export function Sheen({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
+  return (
+    <span
+      ref={ref}
+      className={`text-sheen -mb-[0.16em] inline-block pb-[0.16em] pr-1 ${inView ? "text-sheen-run" : ""} ${className}`}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -142,7 +177,8 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const [value, setValue] = useState(0);
+  // The server HTML shows the real number; counting starts from zero once it is on screen.
+  const [value, setValue] = useState(target);
 
   useEffect(() => {
     if (!inView) return;

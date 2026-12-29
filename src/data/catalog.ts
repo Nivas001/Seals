@@ -351,7 +351,7 @@ export const COMPANY = {
     },
     {
       id: "marakanam",
-      label: "Branch office & manufacturing unit",
+      label: "Branch office",
       shortCity: "Marakanam",
       heading: "Marakanam, Tamil Nadu",
       line1: "Murukkeri",

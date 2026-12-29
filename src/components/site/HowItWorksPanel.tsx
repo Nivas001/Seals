@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import type { Topic } from "@/components/illustrations/HowItWorks";
-import { Reveal } from "@/lib/motion";
+import { Reveal, useReducedMotionSafe } from "@/lib/motion";
 
 /* Compact "How it works" card for a product category page. Unlike the full page, the drawing
    plays on its own on a loop while it is on screen, so it doesn't make the page longer.
@@ -11,7 +11,7 @@ import { Reveal } from "@/lib/motion";
 export function HowItWorksPanel({ topic }: { topic: Topic }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const p = useMotionValue(reduce ? 1 : 0);
   const [paused, setPaused] = useState(false);
   const n = topic.steps.length;
@@ -44,11 +44,11 @@ export function HowItWorksPanel({ topic }: { topic: Topic }) {
   const { Art } = topic;
 
   return (
-    <section aria-labelledby={`how-${topic.id}`} className="mx-auto mt-16 max-w-7xl px-5 sm:mt-24 sm:px-8">
+    <section aria-labelledby={`how-${topic.id}`} className="page-wrap mt-16 sm:mt-16">
       <Reveal>
         <div ref={ref} className="grid gap-6 overflow-hidden rounded-[2rem] border border-hairline bg-surface p-5 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">How it works · {topic.eyebrow}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">How it works · {topic.eyebrow}</span>
             <h2 id={`how-${topic.id}`} className="mt-3 font-display text-3xl font-black leading-[1.04] tracking-tight text-ink sm:text-4xl">
               {topic.title}
             </h2>
@@ -66,7 +66,7 @@ export function HowItWorksPanel({ topic }: { topic: Topic }) {
                       className={`w-full rounded-2xl border p-3 text-left transition duration-300 ${on ? "border-brass/30 bg-brass/[0.06]" : "border-transparent hover:bg-ink/[0.03]"}`}
                     >
                       <span className="flex items-center gap-3">
-                        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
+                        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
                         <span className={`text-sm font-bold transition ${on ? "text-ink" : "text-ink/50"}`}>{s.t}</span>
                       </span>
                       {on && <span className="ml-9 mt-1 block text-sm leading-snug text-muted-foreground">{s.d}</span>}

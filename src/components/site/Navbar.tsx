@@ -1,10 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, Phone, Sparkles, Home, Package, Building2, Info, Mail } from "lucide-react";
+import { Menu, X, Phone, Sparkles, Home, Package, Building2, Info, Mail, Search, ClipboardList } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { DownloadCatalog } from "@/components/site/DownloadCatalog";
 import { chatbotState, CHATBOT_PATHS } from "@/data/chatbotState";
 import { ArkaLogo } from "@/components/ui/ArkaLogo";
+import { SearchDialog } from "@/components/site/PartSearch";
+import { QuoteDrawer } from "@/components/site/QuoteList";
+import { quoteList, useQuoteList } from "@/lib/quote-list";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -21,6 +24,8 @@ export function Navbar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  const [search, setSearch] = useState(false);
+  const count = useQuoteList().length;
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +51,7 @@ export function Navbar() {
       <motion.div aria-hidden style={{ scaleX: progress }} className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-brass" />
       <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-5" style={{ viewTransitionName: "site-nav" }}>
         <nav
-          className={`glass-nav pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full py-1.5 pl-2.5 pr-2 sm:gap-4 sm:pl-3.5 ${
+          className={`glass-nav pointer-events-auto flex w-full max-w-[86rem] items-center justify-between gap-3 rounded-full py-1.5 pl-2.5 pr-2 sm:gap-4 sm:pl-3.5 ${
             scrolled ? "glass-nav-scrolled" : ""
           }`}
           aria-label="Primary"
@@ -59,7 +64,7 @@ export function Navbar() {
             <ArkaLogo size={40} variant="full" className="[&>span]:hidden min-[380px]:[&>span]:flex" />
           </Link>
 
-          <ul className="hidden items-center gap-0.5 md:flex" onMouseLeave={() => setHovered(null)}>
+          <ul className="hidden items-center gap-0.5 lg:flex" onMouseLeave={() => setHovered(null)}>
             {NAV.map((item) => {
               const isActive = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
               const showPill = hovered ? hovered === item.to : isActive;
@@ -87,13 +92,24 @@ export function Navbar() {
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button type="button" onClick={() => setSearch(true)} aria-label="Search parts" title="Search parts ( / )" className="press grid h-11 w-11 place-items-center rounded-full text-ink/80 hover:bg-brass/10 hover:text-brass">
+              <Search className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => quoteList.setOpen(true)} aria-label={`Quote list, ${count} ${count === 1 ? "part" : "parts"}`} className="press relative grid h-11 w-11 place-items-center rounded-full text-ink/80 hover:bg-brass/10 hover:text-brass">
+              <ClipboardList className="h-5 w-5" />
+              {count > 0 && (
+                <motion.span key={count} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 16 }} className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-brass px-1 text-xs font-bold tabular-nums text-white">
+                  {count}
+                </motion.span>
+              )}
+            </button>
+            <div className="hidden xl:block">
               <DownloadCatalog variant="navbar-pill" label="Catalog" />
             </div>
             <a
               href="tel:+917806936475"
-              className="glass-cta-dark glass-shimmer relative hidden items-center gap-1.5 overflow-hidden rounded-full px-4 py-2 text-[12px] font-semibold text-background transition-transform duration-300 hover:-translate-y-0.5 sm:inline-flex"
+              className="glass-cta-dark glass-shimmer relative hidden items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-semibold text-background transition-transform duration-300 hover:-translate-y-0.5 sm:inline-flex"
             >
               <Phone className="h-3.5 w-3.5" strokeWidth={2.5} />
               Get a quote
@@ -102,7 +118,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-white/60 bg-white/60 text-ink shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset] transition hover:bg-white md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full border border-white/60 bg-white/60 text-ink shadow-[0_1px_0_0_rgba(255,255,255,0.9)_inset] transition hover:bg-white lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
             >
@@ -119,7 +135,7 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 md:hidden"
+            className="fixed inset-0 z-40 lg:hidden"
             onClick={(e) => {
               if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.closeMenu) setOpen(false);
             }}
@@ -191,13 +207,16 @@ export function Navbar() {
                   +91 78069 36475
                 </a>
                 <p className="text-center text-xs text-muted-foreground">
-                  Hosur, Tamil Nadu · Service available globally
+                  Hosur and Marakanam, Tamil Nadu. Service available globally
                 </p>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SearchDialog open={search} onOpenChange={setSearch} />
+      <QuoteDrawer />
     </>
   );
 }

@@ -1,5 +1,11 @@
+import { CATEGORIES, getOfficeLocations } from "@/data/catalog";
+import { Sheen } from "@/lib/motion";
+import { Offices } from "@/components/site/Offices";
+import { SectionHead } from "@/components/site/SectionHead";
+import { QuoteRows } from "@/components/site/QuoteList";
+import { quoteList, quoteListText, useQuoteList } from "@/lib/quote-list";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import {
   Phone,
   Mail,
@@ -10,7 +16,6 @@ import {
   Instagram,
   MessageCircle,
   Sparkles,
-  ArrowUpRight,
 } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -26,7 +31,6 @@ import { sendContactEmail } from "@/lib/email";
 import { PhotoAttach, toAttachments, type Picked } from "@/components/contact/PhotoAttach";
 import { subscribeToNewsletter } from "@/lib/newsletter";
 import { getCategories, getContactInfo } from "@/lib/catalog";
-import { CATEGORIES, getOfficeLocations } from "@/data/catalog";
 
 type ContactSearch = {
   category?: string;
@@ -52,7 +56,7 @@ export const Route = createFileRoute("/contact")({
       {
         property: "og:description",
         content:
-          "Corporate enquiries, product quotes and support for AARRKKAA International (Hosur Head Office & Marakanam Branch Office & Manufacturing Unit).",
+          "Corporate enquiries, product quotes and support for AARRKKAA International, Hosur.",
       },
     ],
   }),
@@ -68,28 +72,24 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const { contactInfo } = Route.useLoaderData();
-  const locations = getOfficeLocations(contactInfo?.address);
-  const [activeMapId, setActiveMapId] = useState<string>(locations[0].id);
-  const activeMapLocation =
-    locations.find((loc) => loc.id === activeMapId) ?? locations[0];
 
   return (
     <div className="min-h-screen bg-background text-ink">
       <Navbar />
       <main className="overflow-x-clip pt-28 sm:pt-32">
-        <section className="mx-auto max-w-7xl px-4 sm:px-8">
+        <section className="page-wrap">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-between">
             <div className="lg:col-span-7 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Get in touch
               </div>
               <h1
-                className="mt-4 font-display font-black leading-[0.95] tracking-[-0.035em] text-ink text-balance"
+                className="mt-4 font-display font-black leading-[0.95] tracking-[-0.03em] text-ink text-balance"
                 style={{ fontSize: "clamp(2rem, 8vw, 4.75rem)" }}
               >
                 Request a quote.
                 <br />
-                <span className="italic text-brass">We&rsquo;ll match the part.</span>
+                <Sheen>We&rsquo;ll match the part.</Sheen>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
                 Call, WhatsApp or email us directly, or fill in the enquiry form
@@ -113,67 +113,13 @@ function ContactPage() {
           <TrustPoints className="mt-5" />
         </section>
 
-        {/* Map */}
-        <section className="mx-auto mt-16 max-w-7xl px-4 sm:mt-24 sm:px-8">
-          <div className="overflow-hidden rounded-[1.75rem] border border-hairline bg-surface shadow-soft">
-            <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-8">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
-                  {activeMapLocation.label}
-                </div>
-                <div className="mt-1 font-display text-xl font-black tracking-tight text-ink">
-                  {activeMapLocation.heading}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  role="tablist"
-                  aria-label="Map location"
-                  className="inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full border border-hairline bg-background p-1"
-                >
-                  {locations.map((loc) => {
-                    const isActive = loc.id === activeMapLocation.id;
-                    return (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setActiveMapId(loc.id)}
-                        className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                          isActive
-                            ? "bg-ink text-background shadow-2xs"
-                            : "text-ink/70 hover:text-ink"
-                        }`}
-                      >
-                        {loc.label} · {loc.shortCity}
-                      </button>
-                    );
-                  })}
-                </div>
-                <a
-                  href={activeMapLocation.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 hover:text-ink"
-                >
-                  Open in Maps →
-                </a>
-              </div>
-            </div>
-            <iframe
-              key={activeMapLocation.id}
-              title={`AARRKKAA International — ${activeMapLocation.shortCity} ${activeMapLocation.label.toLowerCase()} map`}
-              src={activeMapLocation.embedUrl}
-              className="h-64 sm:h-80 w-full border-t border-hairline"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+        <section id="offices" className="page-wrap mt-14 scroll-mt-28 sm:mt-20">
+          <SectionHead title="Visit either" accent="office." />
+          <Offices address={contactInfo?.address} className="mt-8" />
         </section>
       </main>
       <WhatHappensNext />
-      <FaqSection className="mt-20 sm:mt-28 mb-8" />
+      <FaqSection className="mt-14 sm:mt-20 mb-8" />
       <Footer />
     </div>
   );
@@ -194,7 +140,7 @@ function CardShell({
 }) {
   return (
     <GlowCard containerClassName={className}>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass">
+      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
         {eyebrow}
       </div>
       <h2 className="mt-2 font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
@@ -222,7 +168,7 @@ function InfoRow({
         <Icon className="h-5 w-5" strokeWidth={1.5} />
       </span>
       <div className="min-w-0">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
           {label}
         </div>
         <div className="mt-1 text-sm font-medium text-ink">{children}</div>
@@ -237,7 +183,6 @@ function CorporateCard({ className, contactInfo }: { className?: string; contact
   const phones = contactInfo?.phones?.length ? contactInfo.phones : defaultPhones;
   const emails = contactInfo?.emails?.length ? contactInfo.emails : defaultEmails;
   const tagline = contactInfo?.tagline || "Integrated technology support";
-  const locations = getOfficeLocations(contactInfo?.address);
 
   return (
     <CardShell eyebrow="Corporate" title="AARRKKAA INTERNATIONAL" className={className}>
@@ -271,24 +216,10 @@ function CorporateCard({ className, contactInfo }: { className?: string; contact
             ))}
           </div>
         </InfoRow>
-        {locations.map((loc) => (
-          <InfoRow key={loc.id} icon={MapPin} label={loc.label}>
-            <div>
-              {loc.lines.map((line, idx) => (
-                <span key={line}>
-                  {line}
-                  {idx < loc.lines.length - 1 && <br />}
-                </span>
-              ))}
-            </div>
-            <a
-              href={loc.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1 py-1 text-xs font-bold uppercase tracking-wider text-brass hover:underline"
-            >
-              <span>View on Google Maps</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+        {getOfficeLocations(contactInfo?.address).map((o) => (
+          <InfoRow key={o.id} icon={MapPin} label={o.label}>
+            <a href={o.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-brass hover:underline">
+              {o.lines.map((l) => <span key={l} className="block">{l}</span>)}
             </a>
           </InfoRow>
         ))}
@@ -316,19 +247,20 @@ const inputBase =
   "w-full rounded-xl border border-hairline bg-background px-3 py-2.5 text-base sm:text-sm sm:px-4 sm:py-3 text-ink placeholder:text-muted-foreground/70 shadow-inner outline-none transition focus:border-ink/40 focus:ring-2 focus:ring-brass/30";
 
 const labelBase =
-  "text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
+  "text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground";
 
 function InquiryCard({ className }: { className?: string }) {
   const [submitting, setSubmitting] = useState(false);
+  const submission=useRef("");
   const [photos, setPhotos] = useState<Picked[]>([]);
   const search = Route.useSearch();
+  const items = useQuoteList();
 
   const { categories } = Route.useLoaderData();
   
-  // Look up detailed item specifications if a product is selected
-  let productDetail = null;
 
-  const defaultCategory = search.category || (productDetail?.category.name ?? "");
+
+  const defaultCategory = search.category || "";
   const defaultSubject = search.product
     ? `Quote Request: ${search.product}`
     : search.subject || "";
@@ -342,7 +274,9 @@ function InquiryCard({ className }: { className?: string }) {
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const note = String(data.get("message") ?? "").trim();
+    // The parts on the quote list travel inside the message.
+    const message = [items.length > 0 && `Parts requested:\n${quoteListText(items)}`, note].filter(Boolean).join("\n\n");
 
     if (!name || name.length > 100) {
       toast.error("Please enter a valid name (up to 100 characters).");
@@ -358,7 +292,7 @@ function InquiryCard({ className }: { className?: string }) {
     }
 
     setSubmitting(true);
-    const subject = String((data.get("subject") ?? defaultSubject) || "Enquiry");
+    const subject = String((data.get("subject") ?? defaultSubject) || (items.length ? `Quote request: ${items.length} ${items.length === 1 ? "part" : "parts"}` : "Enquiry")).slice(0, 140);
     const category = String(data.get("category") ?? "");
 
     // Photos or drawings of the part (photos are resized in the browser first).
@@ -375,8 +309,10 @@ function InquiryCard({ className }: { className?: string }) {
     }
 
     try {
+      submission.current ||= crypto.randomUUID();
       const response = await sendContactEmail({
         data: {
+          submissionId:submission.current,
           name,
           email,
           category,
@@ -387,16 +323,11 @@ function InquiryCard({ className }: { className?: string }) {
       });
 
       if (response.success) {
-        toast.success(
-          response.mock
-            ? "Inquiry logged in dev console (Mock Mode)"
-            : "Inquiry submitted successfully!",
-        );
-        if (response.mock) {
-          toast.info("Check server terminal to view the logged email body.");
-        }
+        toast.success("Inquiry submitted successfully!");
+        submission.current="";
         form.reset();
         setPhotos([]);
+        quoteList.clear();
       } else {
         toast.error(response.error || "Failed to send email. Please try again.");
       }
@@ -418,14 +349,14 @@ function InquiryCard({ className }: { className?: string }) {
                 <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={1.5} />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
+                <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-brass">
                   Quotation Request Attached
                 </div>
                 <div className="mt-0.5 font-display text-base sm:text-lg font-bold text-ink flex flex-wrap items-center gap-2">
                   <span className="break-words min-w-0">{search.product || search.category}</span>
-                  {(search.category || productDetail?.category.name) && (
-                    <span className="rounded-full border border-brass/30 bg-brass/15 px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                      {search.category || productDetail?.category.name}
+                  {(search.category) && (
+                    <span className="rounded-full border border-brass/30 bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                      {search.category}
                     </span>
                   )}
                 </div>
@@ -440,7 +371,17 @@ function InquiryCard({ className }: { className?: string }) {
           </div>
         </div>
       )}
+      {items.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-brass/30 bg-brass/[0.05] px-4 sm:px-5">
+          <div className="flex items-center justify-between gap-3 pt-4">
+            <h3 className="font-display text-lg font-bold text-ink">{items.length} {items.length === 1 ? "part" : "parts"} on your quote list</h3>
+            <Link to="/catalog" className="py-2 text-sm font-semibold text-brass hover:underline">Add more</Link>
+          </div>
+          <QuoteRows items={items} />
+        </div>
+      )}
       <form
+        id="enquiry"
         key={defaultSubject + defaultCategory}
         className="grid gap-3 sm:gap-4"
         onSubmit={onSubmit}
@@ -525,7 +466,7 @@ function InquiryCard({ className }: { className?: string }) {
             id="message"
             name="message"
             defaultValue={defaultMessage}
-            required
+            required={!items.length}
             rows={4}
             maxLength={2000}
             placeholder="Share your duty conditions, drawing numbers or part specs…"
@@ -538,7 +479,7 @@ function InquiryCard({ className }: { className?: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:w-auto sm:self-start"
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:w-auto sm:self-start"
         >
           <Send className="h-4 w-4" />
           {submitting ? "Sending…" : "Submit inquiry"}
@@ -567,7 +508,7 @@ function FollowCard({ className }: { className?: string }) {
             target="_blank"
             rel="noreferrer"
             aria-label={label}
-            className="group relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl sm:rounded-2xl border border-hairline bg-background p-2.5 sm:px-5 sm:py-3 text-[11px] sm:text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/10"
+            className="group relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl sm:rounded-2xl border border-hairline bg-background p-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/10"
           >
             <span
               aria-hidden
@@ -617,7 +558,7 @@ function NewsletterCard({ className = "" }: { className?: string }) {
 
   return (
     <div className={`relative flex flex-col h-full overflow-hidden rounded-[1.5rem] border border-hairline bg-surface p-5 text-ink shadow-soft sm:rounded-[1.75rem] sm:p-8 ${className}`}>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass">
+      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
         Newsletter
       </div>
       <h2 className="mt-2 font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
@@ -647,12 +588,12 @@ function NewsletterCard({ className = "" }: { className?: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:mt-7"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:mt-7"
         >
           {busy ? "…" : "Subscribe"}
         </button>
       </form>
-      <p className="mt-3 text-[11px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         No spam. Unsubscribe at any time.
       </p>
     </div>

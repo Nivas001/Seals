@@ -1,3 +1,4 @@
+import { OfficeMapLink } from "@/components/site/OfficeMapLink";
 import { BadgeCheck, Clock, Globe2, MapPin } from "lucide-react";
 
 // Four reassurance points, each backed by copy already used on the site.
@@ -5,7 +6,12 @@ const POINTS = [
   { icon: BadgeCheck, title: "Genuine parts", body: "Leading brands, traceable materials" },
   { icon: Clock, title: "Reply in 24 hours", body: "On business days" },
   { icon: Globe2, title: "Ships worldwide", body: "Service available globally" },
-  { icon: MapPin, title: "Hosur, Tamil Nadu", body: "Head office with stock on hand" },
+  {
+    icon: MapPin,
+    title: "Hosur, Tamil Nadu",
+    body: "Head office with stock on hand",
+    office: true,
+  },
 ] as const;
 
 export function TrustPoints({ className = "" }: { className?: string }) {
@@ -17,7 +23,9 @@ export function TrustPoints({ className = "" }: { className?: string }) {
             <p.icon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <div className="font-display text-[15px] font-bold leading-tight text-ink">{p.title}</div>
+            <div className="font-display text-[15px] font-bold leading-tight text-ink">
+              {"office" in p ? <OfficeMapLink>{p.title}</OfficeMapLink> : p.title}
+            </div>
             <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{p.body}</div>
           </div>
         </li>

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Reveal } from "@/lib/motion";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -29,12 +30,12 @@ export function AboutFacts({ categoryCount = CATEGORIES.length }: { categoryCoun
     { k: "Worldwide", v: "dispatch from Hosur" },
   ];
   return (
-    <section className="mx-auto mt-12 max-w-6xl px-5 sm:mt-16 sm:px-8">
+    <section className="page-wrap mt-12 sm:mt-16">
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-hairline bg-hairline lg:grid-cols-4">
         {facts.map((f) => (
           <div key={f.v} className="bg-surface px-5 py-6 sm:px-8 sm:py-8">
             <dt className="font-display text-3xl font-black tracking-tight text-ink sm:text-4xl">{f.k}</dt>
-            <dd className="mt-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">{f.v}</dd>
+            <dd className="mt-1 text-xs uppercase tracking-[0.08em] text-muted-foreground">{f.v}</dd>
           </div>
         ))}
       </dl>
@@ -67,9 +68,9 @@ export function WhyTrader() {
     },
   ];
   return (
-    <section className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-8">
-      <div className="max-w-2xl">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass">Why a trading company</div>
+    <section className="page-wrap mt-14 sm:mt-20">
+      <div className="mx-auto max-w-4xl text-center">
+        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Why a trading company</div>
         <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
           What you get by buying through us.
         </h2>
@@ -77,15 +78,11 @@ export function WhyTrader() {
           Going direct to every manufacturer means many vendors, many minimum orders and many follow-ups. We take that work off your purchase team.
         </p>
       </div>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {points.map((p, i) => (
-          <motion.li
+          <Reveal as="li" delay={(i % 2) * 0.08}
             key={p.t}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -50px 0px" }}
-            transition={{ duration: 0.45, delay: (i % 2) * 0.08, ease }}
-            className="flex gap-5 rounded-3xl border border-hairline bg-surface p-6 sm:p-7"
+            className="flex gap-5 rounded-3xl border border-hairline bg-surface p-6 transition duration-300 hover:-translate-y-1.5 hover:border-brass/40 hover:shadow-lift sm:p-7 xl:flex-col"
           >
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brass/10 text-brass">
               <p.icon className="h-5 w-5" />
@@ -94,7 +91,7 @@ export function WhyTrader() {
               <h3 className="font-display text-xl font-black tracking-tight text-ink">{p.t}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-base">{p.d}</p>
             </div>
-          </motion.li>
+          </Reveal>
         ))}
       </ul>
     </section>
@@ -112,28 +109,24 @@ export function WorkingWithUs({ motto = COMPANY.motto }: { motto?: string }) {
     { icon: MapPinned, t: "Where we deliver", d: "The Hosur–Bengaluru belt, the rest of Tamil Nadu and Karnataka, all of India, and export." },
   ] as const;
   return (
-    <section className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-8">
+    <section className="page-wrap mt-14 sm:mt-20">
       <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass">Working with us</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Working with us</div>
           <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
             The practical details.
           </h2>
           <figure className="relative mt-8 overflow-hidden rounded-3xl p-7 text-white sm:p-8" style={{ background: "var(--gradient-brand)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/15 blur-3xl" />
-            <figcaption className="relative text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">Our motto</figcaption>
+            <figcaption className="relative text-xs font-semibold uppercase tracking-[0.08em] text-white/75">Our motto</figcaption>
             <blockquote className="relative mt-4 font-display text-2xl font-black leading-[1.15] tracking-tight">&ldquo;{motto}&rdquo;</blockquote>
           </figure>
         </div>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((it, i) => (
-            <motion.li
+            <Reveal as="li" delay={(i % 2) * 0.06}
               key={it.t}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-              transition={{ duration: 0.4, delay: (i % 2) * 0.06, ease }}
-              className="flex flex-col rounded-3xl border border-hairline bg-surface p-6"
+              className="flex flex-col rounded-3xl border border-hairline bg-surface p-6 transition duration-300 hover:-translate-y-1.5 hover:border-brass/40 hover:shadow-lift"
             >
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-brass/10 text-brass">
                 <it.icon className="h-5 w-5" />
@@ -145,7 +138,7 @@ export function WorkingWithUs({ motto = COMPANY.motto }: { motto?: string }) {
                   {it.link.label} <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
-            </motion.li>
+            </Reveal>
           ))}
         </ul>
       </div>
@@ -223,13 +216,13 @@ export function HowWeWorkVideo() {
   };
 
   return (
-    <section id="how-we-work-video" className="scroll-mt-28 mx-auto mt-16 max-w-6xl px-5 sm:mt-24 sm:px-8">
+    <section id="how-we-work-video" className="scroll-mt-28 page-wrap mt-16 sm:mt-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: VIDEO_JSON_LD }} />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass">Our process</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Our process</div>
           <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
-            See how we <span className="italic text-brass">work.</span>
+            See how we <span className="text-brass">work.</span>
           </h2>
           <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
             From your enquiry to delivery at your plant, in 90 seconds. Pick a version.
@@ -250,7 +243,7 @@ export function HowWeWorkVideo() {
               )}
               <span className="relative">
                 {item.label}
-                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${active === i ? "bg-white/15" : "bg-brass/10 text-brass"}`}>
+                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${active === i ? "bg-white/15" : "bg-brass/10 text-brass"}`}>
                   {item.tag}
                 </span>
               </span>
@@ -314,12 +307,7 @@ export function AboutHeroCollage() {
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[460px]" aria-hidden>
       <div className="absolute inset-[8%] rounded-full bg-brass/20 blur-3xl" />
-      <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.94 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease }}
-        className="absolute inset-[4%]"
-      >
+      <div className="enter absolute inset-[4%]" style={{ animationDelay: "0.2s" }}>
         <motion.div
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
@@ -327,13 +315,8 @@ export function AboutHeroCollage() {
         >
           <img src="/images/about-cartridge-seals.jpg" alt="" className="h-full w-full object-cover" decoding="async" />
         </motion.div>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, delay: 0.7, ease }}
-        className="absolute bottom-[2%] right-[6%] z-10 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lift backdrop-blur"
-      >
+      </div>
+      <div className="enter absolute bottom-[2%] right-[6%] z-10 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lift backdrop-blur" style={{ animationDelay: "0.7s" }}>
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
           <PackageCheck className="h-5 w-5" />
         </span>
@@ -341,7 +324,7 @@ export function AboutHeroCollage() {
           <span className="block text-sm font-black text-ink">Genuine parts</span>
           <span className="block text-xs text-muted-foreground">Lower than market</span>
         </span>
-      </motion.div>
+      </div>
     </div>
   );
 }

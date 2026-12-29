@@ -4,7 +4,10 @@ import { Footer } from "@/components/site/Footer";
 import { CATEGORIES } from "@/data/catalog";
 import { ArrowRight, ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 import { IndustryIcon, PlantScene, industryKey } from "@/components/illustrations/IndustryArt";
-import { Reveal } from "@/lib/motion";
+import { Reveal, Sheen } from "@/lib/motion";
+import { PipeFlow } from "@/components/motion/PipeFlow";
+import { TiltCard } from "@/components/motion/TiltCard";
+import { SectionHead } from "@/components/site/SectionHead";
 import { getIndustries, getCategories } from "@/lib/catalog";
 
 export const Route = createFileRoute("/industries")({
@@ -147,14 +150,14 @@ function IndustriesPage() {
       <Navbar />
       <main className="overflow-x-clip pt-28 sm:pt-32">
         {/* Hero: short intro beside an illustrated process line */}
-        <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="page-wrap">
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
             <Reveal>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Industries we serve</span>
-              <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.035em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Industries we serve</span>
+              <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.03em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
                 Eight industries.
                 <br />
-                One <span className="italic text-brass">parts partner.</span>
+                One <Sheen>parts partner.</Sheen>
               </h1>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Seals, pumps, valves and gaskets for the lines that can't stop. Pick your industry to see what we supply for it.
@@ -177,19 +180,17 @@ function IndustriesPage() {
         </section>
 
         {/* Sector cards */}
-        <section id="sectors" className="mx-auto mt-20 max-w-7xl scroll-mt-28 px-5 sm:mt-28 sm:px-8">
-          <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-display text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl">Find your industry.</h2>
-            <p className="max-w-sm text-sm text-muted-foreground sm:text-right">The key parts we supply for each. Tap a part to see the range.</p>
-          </Reveal>
+        <section id="sectors" className="page-wrap mt-14 scroll-mt-28 sm:mt-20">
+          <SectionHead title="Find your" accent="industry.">The key parts we supply for each. Tap a part to see the range.</SectionHead>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sectors.map((x, i) => (
               <li key={x.name}>
                 <Reveal delay={(i % 4) * 0.05} className="h-full">
+                  <TiltCard className="rounded-3xl" max={5}>
                   <article
                     id={`sector-${slugOf(x.name)}`}
-                    className="group flex h-full scroll-mt-28 flex-col rounded-3xl border border-hairline bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-brass/40 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] target:border-brass target:ring-4 target:ring-brass/15"
+                    className="group flex h-full scroll-mt-28 flex-col rounded-3xl border border-hairline bg-surface p-6 transition duration-300 hover:border-brass/40 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)] target:border-brass target:ring-4 target:ring-brass/15"
                   >
                     <div className="flex items-start justify-between">
                       <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brass/[0.07] text-ink transition duration-300 group-hover:bg-brass/[0.12]">
@@ -222,7 +223,7 @@ function IndustriesPage() {
 
                     <div className="mt-auto pt-6">
                     <div className="flex items-center justify-between gap-3 border-t border-hairline pt-4">
-                      <span className="text-[11px] font-medium text-muted-foreground">{x.duty}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{x.duty}</span>
                       <Link
                         to="/contact"
                         search={{ category: x.name }}
@@ -234,6 +235,7 @@ function IndustriesPage() {
                     </div>
                     </div>
                   </article>
+                  </TiltCard>
                 </Reveal>
               </li>
             ))}
@@ -241,9 +243,9 @@ function IndustriesPage() {
         </section>
 
         {/* Short CTA */}
-        <section className="mx-auto mt-20 max-w-7xl px-5 pb-20 sm:mt-28 sm:px-8 sm:pb-28">
+        <section className="page-wrap mt-14 pb-20 sm:mt-20 sm:pb-28">
           <Reveal className="relative overflow-hidden rounded-[2rem] bg-[#0a1020] p-8 text-white sm:p-12">
-            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-500/25 blur-3xl" />
+            <PipeFlow tone="dark" />
             <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
               <div>
                 <h2 className="font-display text-3xl font-black leading-tight sm:text-4xl">Not sure which part fits your line?</h2>

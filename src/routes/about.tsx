@@ -1,5 +1,8 @@
 import { AboutFacts, WhyTrader, WorkingWithUs, HowWeWorkVideo, AboutHeroCollage } from "@/components/about/AboutSections";
-import { WhereWeAre } from "@/components/about/AboutExtras";
+import { Sheen } from "@/lib/motion";
+import { Offices } from "@/components/site/Offices";
+import { SectionHead } from "@/components/site/SectionHead";
+import { PipeFlow } from "@/components/motion/PipeFlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -9,9 +12,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Us — AARRKKAA International" },
-      { name: "description", content: "AARRKKAA International is an industrial trading company headquartered in Hosur with a branch office and manufacturing unit in Marakanam, Tamil Nadu. We source genuine pumps, mechanical seals, bearings and spares from trusted sellers and supply plants worldwide at a lower cost." },
+      { name: "description", content: "AARRKKAA International is an industrial trading company headquartered in Hosur with a branch office in Marakanam, Tamil Nadu. We source genuine pumps, mechanical seals, bearings and spares from trusted sellers and supply plants worldwide at a lower cost." },
       { property: "og:title", content: "About AARRKKAA International" },
-      { property: "og:description", content: "Head office in Hosur and branch office and manufacturing unit in Marakanam, Tamil Nadu, with service available globally — delivering quality parts with a timely approach." },
+      { property: "og:description", content: "Head office in Hosur and branch office in Marakanam, Tamil Nadu, with service available globally — delivering quality parts with a timely approach." },
     ],
   }),
   loader: async () => {
@@ -26,25 +29,24 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   const { contactInfo, categories } = Route.useLoaderData();
-  const address = contactInfo?.address || { line1: "#3/334, 11C, Surya Nagar", line2: "5th Cross, Arasanatti", city: "Hosur", district: "Krishnagiri Dist.", state: "Tamil Nadu", pincode: "635 126" };
   const motto = contactInfo?.motto || "To provide quality products and support to our valuable customers with a timely approach.";
 
   return (
     <div className="min-h-screen bg-background text-ink">
       <Navbar />
-      <main className="overflow-x-clip pt-32 sm:pt-40">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.25fr_1fr]">
+      <main className="overflow-x-clip pt-28 sm:pt-32">
+        <section className="page-wrap grid items-center gap-10  lg:grid-cols-[1.25fr_1fr]">
           <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-brass" /> About us
           </div>
           <h1
-            className="mt-4 font-display font-black leading-[0.95] tracking-[-0.035em] text-ink text-balance"
+            className="mt-4 font-display font-black leading-[0.95] tracking-[-0.03em] text-ink text-balance"
             style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.6rem)" }}
           >
             We do the sourcing.
             <br />
-            <span className="italic text-brass">You keep running.</span>
+            <Sheen>You keep running.</Sheen>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             AARRKKAA International is an industrial trading company in Hosur,
@@ -75,14 +77,17 @@ function AboutPage() {
 
         <WorkingWithUs motto={motto} />
 
-        <WhereWeAre address={address as { line1: string; line2: string; city: string; district?: string; state: string; pincode: string }} phones={contactInfo?.phones} emails={contactInfo?.emails} />
+        <section id="offices" className="page-wrap mt-14 scroll-mt-28 sm:mt-20">
+          <SectionHead title="Where" accent="we are.">Head office in Hosur, branch office in Marakanam. Pick one to see it on the map.</SectionHead>
+          <Offices address={contactInfo?.address} className="mt-8" />
+        </section>
 
-        <section className="mx-auto mt-16 max-w-6xl px-5 sm:mt-24 sm:px-8">
+        <section className="page-wrap mt-16 sm:mt-16">
           <div
             className="relative overflow-hidden rounded-[2rem] p-8 text-white sm:p-12"
             style={{ background: "var(--gradient-brand)" }}
           >
-            <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+            <PipeFlow tone="dark" />
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-xl">
                 <h2 className="font-display text-3xl font-black leading-[1.05] tracking-tight sm:text-4xl">
@@ -104,7 +109,7 @@ function AboutPage() {
           </div>
         </section>
 
-        <div className="mx-auto flex max-w-6xl justify-center px-5 pb-12 pt-14 sm:px-8">
+        <div className="page-wrap flex justify-center pb-12 pt-14">
           <Link to="/admin" rel="nofollow" className="text-xs font-medium text-muted-foreground/70 transition hover:text-ink">
             Staff login
           </Link>
