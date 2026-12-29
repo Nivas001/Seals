@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { photoSet } from "@/lib/media";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -15,8 +16,8 @@ import {
   Phone,
   Star,
 } from "lucide-react";
-import heroImg from "@/assets/hero-pump.jpg";
-import factoryImg from "@/assets/factory.jpg";
+import heroImg from "@/assets/hero-pump.webp";
+import factoryImg from "@/assets/factory.webp";
 import { CATEGORIES, COMPANY } from "@/data/catalog";
 import { getHeroImages, getHomeCategories } from "@/lib/catalog";
 import { CountUp, Reveal, WordReveal, morphPhoto, Sheen } from "@/lib/motion";
@@ -258,7 +259,7 @@ function Hero({ images }: { images: { id: string; url: string }[] }) {
             </div>
 
             <h1
-              className="mt-5 text-balance font-display font-black leading-[0.98] tracking-[-0.03em] text-ink"
+              className="mt-5 text-balance font-display font-black leading-[0.98] tracking-[-0.035em] text-ink"
               style={{ fontSize: "clamp(2.4rem, 5.4vw, 5.25rem)" }}
             >
               <WordReveal text="Precision parts for plants that" delay={0.05} />{" "}
@@ -339,6 +340,8 @@ function Hero({ images }: { images: { id: string; url: string }[] }) {
                           <motion.img
                             style={{ scale: mediaScale }}
                             src={img.url}
+                            srcSet={photoSet(img.url)}
+                            sizes="(min-width: 1024px) 46vw, 92vw"
                             alt="Hero product showcase"
                             loading={idx === 0 ? "eager" : "lazy"}
                             fetchPriority={idx === 0 ? "high" : "auto"}
@@ -502,6 +505,8 @@ function ProductsBento({ featured, total }: { featured: Tile[]; total: number })
                 {cat.image && (
                   <img
                     src={cat.image}
+                    srcSet={photoSet(cat.image)}
+                    sizes="(min-width: 1024px) 33vw, 46vw"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -705,7 +710,7 @@ function LocalSupplier() {
           </div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Areas we serve
           </div>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -760,7 +765,7 @@ function CTABand() {
         />
         <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white/70">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
               Need a specific spare?
             </span>
             <h2 className="mt-3 font-display text-3xl font-black leading-[1.02] tracking-tight text-white sm:text-5xl">
@@ -779,7 +784,7 @@ function CTABand() {
               className="press glass-strong col-span-2 sm:col-span-1 flex flex-col items-start justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-0 sm:px-5 sm:py-4"
             >
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Call sales
                 </div>
                 <div className="mt-1 font-display text-sm font-bold text-ink sm:mt-0 sm:text-lg">
@@ -795,7 +800,7 @@ function CTABand() {
               className="press glass-strong col-span-2 sm:col-span-1 flex flex-col items-start justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-0 sm:px-5 sm:py-4"
             >
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   WhatsApp
                 </div>
                 <div className="mt-1 font-display text-sm font-bold text-ink sm:mt-0 sm:text-lg">
@@ -816,7 +821,7 @@ function CTABand() {
               className="press glass-strong col-span-2 flex flex-col items-start justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-0 sm:px-5 sm:py-4"
             >
               <div className="w-full min-w-0">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Email
                 </div>
                 <div className="mt-1 truncate font-display text-sm font-bold text-ink sm:mt-0 sm:text-lg">

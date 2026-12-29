@@ -10,18 +10,18 @@ export type ProductCategory = {
   brands?: string[];
 };
 
-import pumps from "@/assets/cat-pumps.jpg";
-import seals from "@/assets/cat-seals.jpg";
-import elastomers from "@/assets/cat-elastomers.jpg";
-import hoses from "@/assets/cat-hoses.jpg";
-import steel from "@/assets/cat-steel.jpg";
-import bearings from "@/assets/cat-bearings.jpg";
-import springs from "@/assets/cat-springs.jpg";
-import valves from "@/assets/cat-valves.jpg";
-import nozzles from "@/assets/cat-nozzles.jpg";
-import couplings from "@/assets/cat-couplings.jpg";
-import silicone from "@/assets/cat-silicone.jpg";
-import motors from "@/assets/cat-motors.jpg";
+import pumps from "@/assets/cat-pumps.webp";
+import seals from "@/assets/cat-seals.webp";
+import elastomers from "@/assets/cat-elastomers.webp";
+import hoses from "@/assets/cat-hoses.webp";
+import steel from "@/assets/cat-steel.webp";
+import bearings from "@/assets/cat-bearings.webp";
+import springs from "@/assets/cat-springs.webp";
+import valves from "@/assets/cat-valves.webp";
+import nozzles from "@/assets/cat-nozzles.webp";
+import couplings from "@/assets/cat-couplings.webp";
+import silicone from "@/assets/cat-silicone.webp";
+import motors from "@/assets/cat-motors.webp";
 
 export const CATEGORIES: ProductCategory[] = [
   {

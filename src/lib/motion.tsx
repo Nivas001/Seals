@@ -157,7 +157,7 @@ export function Sheen({ children, className = "" }: { children: ReactNode; class
   return (
     <span
       ref={ref}
-      className={`text-sheen -mb-[0.16em] inline-block pb-[0.16em] pr-1 ${inView ? "text-sheen-run" : ""} ${className}`}
+      className={`text-sheen -mb-[0.16em] inline-block pb-[0.16em] pr-1 italic ${inView ? "text-sheen-run" : ""} ${className}`}
     >
       {children}
     </span>

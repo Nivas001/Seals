@@ -18,18 +18,28 @@ function fingerprint(value: string): string {
 }
 
 /** Returns a /media/... URL for an inline data URL; any other value (http URL, /path, empty) is returned unchanged. */
-export function mediaSrc<T extends string | null | undefined>(kind: MediaKind, id: string, value: T): T | string {
+export function mediaSrc<T extends string | null | undefined>(
+  kind: MediaKind,
+  id: string,
+  value: T,
+): T | string {
   if (typeof value !== "string" || !value.startsWith("data:")) return value;
   return `/media/${kind}/${encodeURIComponent(id)}?v=${fingerprint(value)}`;
 }
 
 /** Same as mediaSrc, applied to the `image` field of a row that has an `id`. */
-export function withMedia<T extends { id: string; image?: string | null }>(kind: MediaKind, row: T): T {
+export function withMedia<T extends { id: string; image?: string | null }>(
+  kind: MediaKind,
+  row: T,
+): T {
   return { ...row, image: mediaSrc(kind, row.id, row.image) } as T;
 }
 
 /** Absolute URL for structured data and social tags (relative paths get the site origin). */
-export function absoluteImage(src: string | null | undefined, origin = "https://www.aarrkkaa.com"): string | undefined {
+export function absoluteImage(
+  src: string | null | undefined,
+  origin = "https://www.aarrkkaa.com",
+): string | undefined {
   if (!src || src.startsWith("data:")) return undefined;
   if (/^https?:\/\//.test(src)) return src;
   return origin + (src.startsWith("/") ? src : `/${src}`);
@@ -46,4 +56,10 @@ export function decodeDataUrl(value: string): { type: string; bytes: Uint8Array 
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return { type, bytes };
+}
+
+/** srcset for photos that have a 480px copy (public/opt); undefined for anything else. */
+export function photoSet(src: string | null | undefined): string | undefined {
+  if (!src?.startsWith("/opt/")) return undefined;
+  return `${src.replace(/\.webp$/, "-480.webp")} 480w, ${src} 1200w`;
 }

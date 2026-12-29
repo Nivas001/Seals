@@ -22,7 +22,7 @@ function PaymentsPage() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h1 className="font-display font-black leading-[1.1] tracking-tight text-ink text-4xl sm:text-5xl md:text-6xl text-balance">
               Built for business. <br className="hidden sm:block" />
-              <span className="text-brass">Simple to settle.</span>
+              <span className="text-brass italic">Simple to settle.</span>
             </h1>
             <p className="mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed">
               Flexible domestic and international payment methods for your procurement process.

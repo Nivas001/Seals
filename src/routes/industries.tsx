@@ -153,8 +153,8 @@ function IndustriesPage() {
         <section className="page-wrap">
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
             <Reveal>
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Industries we serve</span>
-              <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.03em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Industries we serve</span>
+              <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.035em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
                 Eight industries.
                 <br />
                 One <Sheen>parts partner.</Sheen>
@@ -223,7 +223,7 @@ function IndustriesPage() {
 
                     <div className="mt-auto pt-6">
                     <div className="flex items-center justify-between gap-3 border-t border-hairline pt-4">
-                      <span className="text-xs font-medium text-muted-foreground">{x.duty}</span>
+                      <span className="text-[11px] font-medium text-muted-foreground">{x.duty}</span>
                       <Link
                         to="/contact"
                         search={{ category: x.name }}

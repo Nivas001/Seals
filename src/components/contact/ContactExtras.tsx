@@ -22,7 +22,7 @@ export function QuickContact({ phone = "+91 78069 36475", email = "aarrkkaainter
           >
             <it.icon className="h-6 w-6 shrink-0" />
             <span className="min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-[0.08em] opacity-70">{it.label}</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] opacity-70">{it.label}</span>
               <span className="block truncate font-display text-base font-bold sm:text-lg">{it.value}</span>
             </span>
           </a>

@@ -39,8 +39,8 @@ function HowItWorksPage() {
       <main className="overflow-x-clip pt-28 sm:pt-32">
         <section className="page-wrap">
           <Reveal className="max-w-3xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">How it works</span>
-            <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.03em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">How it works</span>
+            <h1 className="mt-4 text-balance font-display font-black leading-[0.98] tracking-[-0.035em]" style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)" }}>
               See how the parts in your plant <Sheen>actually work.</Sheen>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -50,7 +50,7 @@ function HowItWorksPage() {
           <nav aria-label="Topics" className="mt-8 flex flex-wrap gap-2">
             {NAV.map((n, i) => (
               <a key={n.id} href={`#${n.id}`} className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink/80 transition hover:border-brass/50 hover:text-ink">
-                <span className="font-mono text-xs text-brass">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-mono text-[11px] text-brass">{String(i + 1).padStart(2, "0")}</span>
                 {n.label}
               </a>
             ))}
@@ -113,7 +113,7 @@ function ScrollTopic({ topic, index }: { topic: Topic; index: number }) {
       <div className={reduce ? "" : "sticky top-0 flex h-[100svh] items-center pb-4 pt-20 sm:pt-24"}>
         <div className="page-wrap grid w-full items-center gap-5  lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
           <div className="order-2 lg:order-1">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
               <span className="font-mono">{String(index).padStart(2, "0")}</span> {topic.eyebrow}
             </span>
             <h2 className="mt-2 font-display text-3xl font-black leading-[1.02] tracking-tight sm:mt-3 sm:text-5xl">{topic.title}</h2>
@@ -125,7 +125,7 @@ function ScrollTopic({ topic, index }: { topic: Topic; index: number }) {
                 return (
                   <li key={s.t} className={`rounded-2xl border p-3 transition duration-300 sm:p-4 ${on ? "border-brass/30 bg-brass/[0.06]" : "border-transparent"}`}>
                     <div className="flex items-center gap-3">
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
+                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold tabular-nums transition ${on ? "bg-brass text-white" : "bg-ink/[0.07] text-ink/50"}`}>{i + 1}</span>
                       <span className={`text-sm font-bold transition sm:text-base ${on ? "text-ink" : "text-ink/45"}`}>{s.t}</span>
                     </div>
                     <p className={`ml-9 text-sm leading-snug text-muted-foreground ${on ? "mt-1.5 block" : "hidden sm:mt-1 sm:line-clamp-1 sm:block sm:opacity-50"}`}>{s.d}</p>

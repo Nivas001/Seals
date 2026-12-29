@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { photoSet } from "@/lib/media";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -85,6 +86,8 @@ function ProductsPage() {
                       {cat.image ? (
                         <img
                           src={cat.image}
+                          srcSet={photoSet(cat.image)}
+                          sizes="(min-width: 1024px) 25vw, 46vw"
                           alt=""
                           loading={i < 4 ? "eager" : "lazy"}
                           decoding="async"

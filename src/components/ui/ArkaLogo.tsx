@@ -6,14 +6,14 @@ export interface ArkaLogoProps {
   variant?: "mark" | "full" | "stacked";
 }
 
-// public/logo-mark.png is the original ARKA emblem trimmed to its edges (746×593),
+// public/logo-mark.webp is a small copy of logo-mark.png, the original ARKA emblem trimmed to its edges (746×593),
 // so it renders at full size instead of shrinking inside empty padding.
 const MARK_RATIO = 746 / 593;
 
 export function ArkaLogo({ size = 36, className = "", variant = "mark" }: ArkaLogoProps) {
   const mark = (
     <img
-      src="/logo-mark.png"
+      src="/logo-mark.webp"
       alt={variant === "mark" ? "AARRKKAA International" : ""}
       width={Math.round(size * MARK_RATIO)}
       height={size}

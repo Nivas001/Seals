@@ -35,7 +35,7 @@ export function AboutFacts({ categoryCount = CATEGORIES.length }: { categoryCoun
         {facts.map((f) => (
           <div key={f.v} className="bg-surface px-5 py-6 sm:px-8 sm:py-8">
             <dt className="font-display text-3xl font-black tracking-tight text-ink sm:text-4xl">{f.k}</dt>
-            <dd className="mt-1 text-xs uppercase tracking-[0.08em] text-muted-foreground">{f.v}</dd>
+            <dd className="mt-1 text-xs uppercase tracking-[0.14em] text-muted-foreground">{f.v}</dd>
           </div>
         ))}
       </dl>
@@ -70,7 +70,7 @@ export function WhyTrader() {
   return (
     <section className="page-wrap mt-14 sm:mt-20">
       <div className="mx-auto max-w-4xl text-center">
-        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Why a trading company</div>
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Why a trading company</div>
         <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
           What you get by buying through us.
         </h2>
@@ -112,13 +112,13 @@ export function WorkingWithUs({ motto = COMPANY.motto }: { motto?: string }) {
     <section className="page-wrap mt-14 sm:mt-20">
       <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Working with us</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Working with us</div>
           <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
             The practical details.
           </h2>
           <figure className="relative mt-8 overflow-hidden rounded-3xl p-7 text-white sm:p-8" style={{ background: "var(--gradient-brand)" }}>
             <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/15 blur-3xl" />
-            <figcaption className="relative text-xs font-semibold uppercase tracking-[0.08em] text-white/75">Our motto</figcaption>
+            <figcaption className="relative text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">Our motto</figcaption>
             <blockquote className="relative mt-4 font-display text-2xl font-black leading-[1.15] tracking-tight">&ldquo;{motto}&rdquo;</blockquote>
           </figure>
         </div>
@@ -220,9 +220,9 @@ export function HowWeWorkVideo() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: VIDEO_JSON_LD }} />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">Our process</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">Our process</div>
           <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
-            See how we <span className="text-brass">work.</span>
+            See how we <span className="italic text-brass">work.</span>
           </h2>
           <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
             From your enquiry to delivery at your plant, in 90 seconds. Pick a version.
@@ -243,7 +243,7 @@ export function HowWeWorkVideo() {
               )}
               <span className="relative">
                 {item.label}
-                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${active === i ? "bg-white/15" : "bg-brass/10 text-brass"}`}>
+                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${active === i ? "bg-white/15" : "bg-brass/10 text-brass"}`}>
                   {item.tag}
                 </span>
               </span>

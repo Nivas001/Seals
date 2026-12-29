@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Reveal, useReducedMotionSafe } from "@/lib/motion";
 import {
   ArrowRight,
@@ -11,21 +11,25 @@ import {
   Truck,
 } from "lucide-react";
 import { SECTORS } from "@/data/catalog";
-import { TradeLanes } from "@/components/site/TradeLanes";
 import { SectionHead } from "@/components/site/SectionHead";
 import { PipeFlow } from "@/components/motion/PipeFlow";
 import { TiltCard } from "@/components/motion/TiltCard";
 
-import silicone from "@/assets/cat-silicone.jpg";
-import elastomers from "@/assets/cat-elastomers.jpg";
-import hoses from "@/assets/cat-hoses.jpg";
-import pumps from "@/assets/cat-pumps.jpg";
-import nozzles from "@/assets/cat-nozzles.jpg";
-import seals from "@/assets/cat-seals.jpg";
-import valves from "@/assets/cat-valves.jpg";
-import steel from "@/assets/cat-steel.jpg";
-import qualityImg from "@/assets/industries-quality.jpg";
-import inventoryImg from "@/assets/industries-inventory.jpg";
+import silicone from "@/assets/cat-silicone.webp";
+import elastomers from "@/assets/cat-elastomers.webp";
+import hoses from "@/assets/cat-hoses.webp";
+import pumps from "@/assets/cat-pumps.webp";
+import nozzles from "@/assets/cat-nozzles.webp";
+import seals from "@/assets/cat-seals.webp";
+import valves from "@/assets/cat-valves.webp";
+import steel from "@/assets/cat-steel.webp";
+import qualityImg from "@/assets/industries-quality.webp";
+import inventoryImg from "@/assets/industries-inventory.webp";
+
+// The dot map is large, so it is fetched only when the visitor gets near it.
+const TradeLanes = lazy(() =>
+  import("@/components/site/TradeLanes").then((m) => ({ default: m.TradeLanes })),
+);
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -64,7 +68,7 @@ export function FinderBand() {
           </div>
 
           <div className="border-beam relative rounded-3xl bg-white p-5 text-ink shadow-lift sm:p-7">
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Find my seal · 6 questions
             </div>
             <div className="mt-2 font-display text-2xl font-black tracking-tight">
@@ -224,6 +228,8 @@ const SOURCES = [
 export function GlobalReach() {
   const reduce = useReducedMotionSafe();
   const [focus, setFocus] = useState<string | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapNear = useInView(mapRef, { once: true, margin: "900px 0px" });
   const facts = [
     { value: String(SOURCES.length), label: "Source countries" },
     { value: "Global", label: "Delivery reach" },
@@ -247,7 +253,7 @@ export function GlobalReach() {
           <div>
             <Reveal
               as="span"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-sky-200"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200"
             >
               <span className="relative flex h-1.5 w-1.5">
                 {!reduce && (
@@ -264,7 +270,7 @@ export function GlobalReach() {
             >
               Sourced from the best.
               <br />
-              Delivered to <span className="text-sky-300">every market.</span>
+              Delivered to <span className="italic text-sky-300">every market.</span>
             </Reveal>
           </div>
           <Reveal delay={0.1} className="lg:justify-self-end">
@@ -279,7 +285,7 @@ export function GlobalReach() {
                   <dd className="font-display text-2xl font-black tracking-tight text-white">
                     {f.value}
                   </dd>
-                  <dd className="mt-0.5 text-xs font-medium leading-tight text-slate-400">
+                  <dd className="mt-0.5 text-[11px] font-medium leading-tight text-slate-400">
                     {f.label}
                   </dd>
                 </div>
@@ -291,7 +297,13 @@ export function GlobalReach() {
         {/* Map, framed, with edges fading into the panel */}
         <div className="relative z-10 mt-10 overflow-hidden rounded-3xl border border-white/[0.07] bg-[#0b1324]">
           <div className="relative overflow-hidden">
-            <TradeLanes focus={focus} onFocus={setFocus} />
+            <div ref={mapRef} className="aspect-[272/217] sm:aspect-[272/124]">
+              {mapNear && (
+                <Suspense fallback={null}>
+                  <TradeLanes focus={focus} onFocus={setFocus} />
+                </Suspense>
+              )}
+            </div>
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_60%_45%,transparent_55%,#0b1324_100%)]"
@@ -299,7 +311,7 @@ export function GlobalReach() {
           </div>
 
           {/* Legend: under the map on phones, overlaid on its lower edge from tablet up */}
-          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-white/[0.06] px-4 py-3 text-xs text-slate-300 sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-[#0b1324] sm:via-[#0b1324]/80 sm:to-transparent sm:px-6 sm:pb-4 sm:pt-8 sm:text-xs">
+          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-white/[0.06] px-4 py-3 text-[11px] text-slate-300 sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-[#0b1324] sm:via-[#0b1324]/80 sm:to-transparent sm:px-6 sm:pb-4 sm:pt-8 sm:text-xs">
             <span className="inline-flex items-center gap-2">
               <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-amber-300 to-amber-300/20" />{" "}
               Sourced from abroad
@@ -328,12 +340,12 @@ export function GlobalReach() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="grid h-7 w-7 place-items-center rounded-md bg-amber-300/10 font-mono text-[11px] font-bold text-amber-300 ring-1 ring-amber-300/25">
+                  <span className="grid h-7 w-7 place-items-center rounded-md bg-amber-300/10 font-mono text-[10px] font-bold text-amber-300 ring-1 ring-amber-300/25">
                     {s.code}
                   </span>
                   <span className="text-sm font-semibold text-white">{s.country}</span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition group-hover:text-amber-200">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition group-hover:text-amber-200">
                   to Hosur <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
@@ -363,7 +375,7 @@ export function GlobalReach() {
               Our head office brings every order together and ships it to your plant, wherever it
               is.
             </p>
-            <p className="mt-auto hidden pt-3 text-xs font-medium text-sky-200/70 lg:block">
+            <p className="mt-auto hidden pt-3 text-[11px] font-medium text-sky-200/70 lg:block">
               Hover a card to trace its route
             </p>
           </Reveal>
@@ -494,7 +506,7 @@ export function ProcessTimeline() {
           >
             <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brass/30 bg-surface text-brass shadow-soft">
               <s.icon className="h-6 w-6" />
-              <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-brass text-xs font-black text-white">
+              <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-brass text-[11px] font-black text-white">
                 {i + 1}
               </span>
             </span>

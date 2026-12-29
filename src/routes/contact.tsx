@@ -80,11 +80,11 @@ function ContactPage() {
         <section className="page-wrap">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-between">
             <div className="lg:col-span-7 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Get in touch
               </div>
               <h1
-                className="mt-4 font-display font-black leading-[0.95] tracking-[-0.03em] text-ink text-balance"
+                className="mt-4 font-display font-black leading-[0.95] tracking-[-0.035em] text-ink text-balance"
                 style={{ fontSize: "clamp(2rem, 8vw, 4.75rem)" }}
               >
                 Request a quote.
@@ -140,7 +140,7 @@ function CardShell({
 }) {
   return (
     <GlowCard containerClassName={className}>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
         {eyebrow}
       </div>
       <h2 className="mt-2 font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
@@ -168,7 +168,7 @@ function InfoRow({
         <Icon className="h-5 w-5" strokeWidth={1.5} />
       </span>
       <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {label}
         </div>
         <div className="mt-1 text-sm font-medium text-ink">{children}</div>
@@ -247,7 +247,7 @@ const inputBase =
   "w-full rounded-xl border border-hairline bg-background px-3 py-2.5 text-base sm:text-sm sm:px-4 sm:py-3 text-ink placeholder:text-muted-foreground/70 shadow-inner outline-none transition focus:border-ink/40 focus:ring-2 focus:ring-brass/30";
 
 const labelBase =
-  "text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground";
+  "text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
 
 function InquiryCard({ className }: { className?: string }) {
   const [submitting, setSubmitting] = useState(false);
@@ -349,13 +349,13 @@ function InquiryCard({ className }: { className?: string }) {
                 <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={1.5} />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-brass">
+                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
                   Quotation Request Attached
                 </div>
                 <div className="mt-0.5 font-display text-base sm:text-lg font-bold text-ink flex flex-wrap items-center gap-2">
                   <span className="break-words min-w-0">{search.product || search.category}</span>
                   {(search.category) && (
-                    <span className="rounded-full border border-brass/30 bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-ink">
+                    <span className="rounded-full border border-brass/30 bg-brass/15 px-2.5 py-0.5 text-[11px] font-semibold text-ink">
                       {search.category}
                     </span>
                   )}
@@ -479,7 +479,7 @@ function InquiryCard({ className }: { className?: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:w-auto sm:self-start"
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:w-auto sm:self-start"
         >
           <Send className="h-4 w-4" />
           {submitting ? "Sending…" : "Submit inquiry"}
@@ -508,7 +508,7 @@ function FollowCard({ className }: { className?: string }) {
             target="_blank"
             rel="noreferrer"
             aria-label={label}
-            className="group relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl sm:rounded-2xl border border-hairline bg-background p-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/10"
+            className="group relative flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 overflow-hidden rounded-xl sm:rounded-2xl border border-hairline bg-background p-2.5 sm:px-5 sm:py-3 text-[11px] sm:text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-lg hover:shadow-brass/10"
           >
             <span
               aria-hidden
@@ -558,7 +558,7 @@ function NewsletterCard({ className = "" }: { className?: string }) {
 
   return (
     <div className={`relative flex flex-col h-full overflow-hidden rounded-[1.5rem] border border-hairline bg-surface p-5 text-ink shadow-soft sm:rounded-[1.75rem] sm:p-8 ${className}`}>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
         Newsletter
       </div>
       <h2 className="mt-2 font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
@@ -588,12 +588,12 @@ function NewsletterCard({ className = "" }: { className?: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:mt-7"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-background transition hover:bg-ink/85 disabled:opacity-60 sm:mt-7"
         >
           {busy ? "…" : "Subscribe"}
         </button>
       </form>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-[11px] text-muted-foreground">
         No spam. Unsubscribe at any time.
       </p>
     </div>

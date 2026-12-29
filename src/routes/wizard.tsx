@@ -185,7 +185,7 @@ const PHONE = "+917806936475";
 
 const inputBase =
   "w-full rounded-xl border border-hairline bg-background px-4 py-3 text-base sm:text-sm text-ink placeholder:text-muted-foreground/70 shadow-inner outline-none transition focus:border-ink/40 focus:ring-2 focus:ring-brass/30";
-const labelBase = "text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground";
+const labelBase = "text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
 
 type Phase = "questions" | "matching" | "results";
 
@@ -346,12 +346,12 @@ function WizardPage() {
         <section className="page-wrap  print:hidden">
           <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Find my seal
               </div>
               <h1 className="mt-4 font-display text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
                 The right seal for your duty,{" "}
-                <span className="text-brass">in a minute.</span>
+                <span className="italic text-brass">in a minute.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Tell us about your equipment and what it pumps. You get the seal type, face
@@ -371,7 +371,7 @@ function WizardPage() {
                   <dt className="font-display text-xl font-black tracking-tight sm:text-2xl">
                     {s.k}
                   </dt>
-                  <dd className="mt-0.5 text-xs leading-tight text-muted-foreground sm:text-xs">
+                  <dd className="mt-0.5 text-[11px] leading-tight text-muted-foreground sm:text-xs">
                     {s.v}
                   </dd>
                 </div>
@@ -504,7 +504,7 @@ function QuestionCard({
     <div className="p-5 sm:p-8 lg:p-10">
       {/* Progress */}
       <div className="flex items-center justify-between gap-4">
-        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Step {step + 1} of {STEPS.length} · <span className="text-brass">{meta.short}</span>
         </div>
         {step > 0 && (
@@ -643,7 +643,7 @@ function QuestionCard({
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-hairline bg-background px-1 font-sans text-[11px] font-semibold text-ink">
+    <kbd className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-hairline bg-background px-1 font-sans text-[10px] font-semibold text-ink">
       {children}
     </kbd>
   );
@@ -705,7 +705,7 @@ function OptionGrid({
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </span>
             ) : numbered ? (
-              <span className="hidden h-6 w-6 shrink-0 place-items-center rounded-md border border-hairline text-xs font-semibold text-muted-foreground sm:grid">
+              <span className="hidden h-6 w-6 shrink-0 place-items-center rounded-md border border-hairline text-[11px] font-semibold text-muted-foreground sm:grid">
                 {i + 1}
               </span>
             ) : multi ? (
@@ -761,7 +761,7 @@ function ChipGroup<T extends string>({
               <span className={`text-sm font-semibold ${on ? "text-brass" : "text-ink"}`}>
                 {o.label}
               </span>
-              <span className="text-xs text-muted-foreground">{o.hint}</span>
+              <span className="text-[11px] text-muted-foreground">{o.hint}</span>
             </button>
           );
         })}
@@ -941,7 +941,7 @@ function DutySheet({
     >
       <summary className="flex cursor-pointer list-none items-center justify-between lg:cursor-default">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Your duty sheet
           </div>
           <div className="mt-1 text-sm font-semibold">
@@ -999,7 +999,7 @@ function LiveMatch({ top, hasEquipment }: { top?: Match; hasEquipment: boolean }
       style={{ background: "var(--gradient-brand)" }}
     >
       <div className="flex items-center justify-between">
-        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-white/70">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
           Live best match
         </div>
         <span className="relative flex h-2 w-2">
@@ -1192,7 +1192,7 @@ function Results({
       >
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-emerald-700">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" /> Recommendation ready
             </div>
             <h2 className="mt-3 font-display text-2xl font-black tracking-tight sm:text-3xl">
@@ -1242,13 +1242,13 @@ function Results({
             <div className="flex flex-col p-6 sm:p-7">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brass px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brass px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
                     <Sparkles className="h-3 w-3" /> Best match
                   </span>
                   <h3 className="mt-3 font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">
                     {top.product.name}
                   </h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {cards?.[top.product.slug]?.category.name ?? "Mechanical Seals"}
                   </p>
                 </div>
@@ -1301,7 +1301,7 @@ function Results({
         >
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Recommended specification
               </div>
               <h3 className="mt-1 font-display text-xl font-black tracking-tight">
@@ -1313,7 +1313,7 @@ function Results({
           <dl className="mt-5 divide-y divide-hairline">
             {spec.map((r) => (
               <div key={r.label} className="py-3.5 first:pt-0">
-                <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {r.label}
                 </dt>
                 <dd className="mt-1 text-[15px] font-semibold text-ink">{r.value}</dd>
@@ -1343,9 +1343,9 @@ function Results({
               <ol className="grid gap-3.5">
                 {seal.markers.map((m) => (
                   <li key={m.n} className="flex gap-3">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass text-xs font-extrabold text-white">{m.n}</span>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass text-[11px] font-extrabold text-white">{m.n}</span>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</div>
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{m.label}</div>
                       <div className="text-[15px] font-semibold leading-snug text-ink">{m.value}</div>
                     </div>
                   </li>
@@ -1562,7 +1562,7 @@ function Results({
 function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         {eyebrow}
       </div>
       <h3 className="mt-1 font-display text-2xl font-black tracking-tight sm:text-3xl">{title}</h3>
@@ -1749,7 +1749,7 @@ function QuoteSection({
       />
       <div className="relative grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-white/70">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
             Next step
           </div>
           <h3 className="mt-3 font-display text-3xl font-black leading-[1.05] tracking-tight sm:text-4xl">

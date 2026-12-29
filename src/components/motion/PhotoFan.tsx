@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { photoSet } from "@/lib/media";
 import { motion } from "framer-motion";
 import { morphPhoto } from "@/lib/motion";
 
@@ -49,6 +50,8 @@ export function PhotoFan({ items, className = "" }: { items: FanItem[]; classNam
             >
               <img
                 src={c.image!}
+                srcSet={photoSet(c.image)}
+                sizes="208px"
                 alt=""
                 className="aspect-[4/5] w-full object-cover"
                 decoding="async"

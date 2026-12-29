@@ -88,7 +88,7 @@ export function CreativeNotFound() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 text-xs font-bold uppercase tracking-[0.08em] mb-6 shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 text-[11px] font-bold uppercase tracking-[0.14em] mb-6 shadow-xs"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
               <span>System Alert — Coordinate Void Detected</span>
@@ -151,7 +151,7 @@ export function CreativeNotFound() {
                       Diagnostic Status
                     </span>
                   </div>
-                  <span className="font-mono text-xs bg-ink/5 px-2 py-0.5 rounded text-muted-foreground font-semibold">
+                  <span className="font-mono text-[11px] bg-ink/5 px-2 py-0.5 rounded text-muted-foreground font-semibold">
                     ERR_CODE: 404_SEAL_VOID
                   </span>
                 </div>

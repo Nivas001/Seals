@@ -37,11 +37,11 @@ function AboutPage() {
       <main className="overflow-x-clip pt-28 sm:pt-32">
         <section className="page-wrap grid items-center gap-10  lg:grid-cols-[1.25fr_1fr]">
           <div>
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-brass" /> About us
           </div>
           <h1
-            className="mt-4 font-display font-black leading-[0.95] tracking-[-0.03em] text-ink text-balance"
+            className="mt-4 font-display font-black leading-[0.95] tracking-[-0.035em] text-ink text-balance"
             style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.6rem)" }}
           >
             We do the sourcing.

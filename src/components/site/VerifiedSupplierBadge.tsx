@@ -86,10 +86,10 @@ export function VerifiedSupplierBadge() {
             <div className="flex items-center gap-1.5 font-sans text-xs font-bold tracking-[0.08em] text-ink uppercase">
               <span>AARRKKAA INTERNATIONAL</span>
             </div>
-            <div className="text-xs font-bold tracking-wider uppercase text-brass mt-0.5">
+            <div className="text-[11px] font-bold tracking-wider uppercase text-brass mt-0.5">
               Industrial Supply Partner
             </div>
-            <div className="flex items-center gap-1.5 mt-1 text-[11px] text-muted-foreground font-semibold">
+            <div className="flex items-center gap-1.5 mt-1 text-[10px] text-muted-foreground font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Hosur, Tamil Nadu · Serving plants worldwide</span>
             </div>
@@ -113,7 +113,7 @@ export function VerifiedSupplierBadge() {
             <Cpu className="h-4 w-4 text-brass shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-ink">13 Product Categories</span>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Pumps, mechanical seals, bearings, elastomers, hoses & stainless steel.
               </p>
             </div>
@@ -123,7 +123,7 @@ export function VerifiedSupplierBadge() {
             <Award className="h-4 w-4 text-brass shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-ink">Genuine Brands</span>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Genuine bearings and spares, sourced in India and abroad.
               </p>
             </div>
@@ -133,7 +133,7 @@ export function VerifiedSupplierBadge() {
             <Zap className="h-4 w-4 text-brass shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-ink">Fast Response</span>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Quote within one working day, matched accurately, dispatched worldwide.
               </p>
             </div>
@@ -143,7 +143,7 @@ export function VerifiedSupplierBadge() {
             <MapPin className="h-4 w-4 text-brass shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-ink">Headquarters</span>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 Hosur, Tamil Nadu — Service available globally.
               </p>
             </div>
@@ -151,7 +151,7 @@ export function VerifiedSupplierBadge() {
         </div>
 
         {/* Footer Hologram stamp */}
-        <div className="relative z-10 mt-6 flex items-center justify-between border-t border-hairline pt-3.5 text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+        <div className="relative z-10 mt-6 flex items-center justify-between border-t border-hairline pt-3.5 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
           <span>AARRKKAA INTERNATIONAL</span>
           <span className="text-brass">★ Trusted supplier ★</span>
         </div>

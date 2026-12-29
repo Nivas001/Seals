@@ -7,16 +7,14 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/inter"; // admin panel
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import "@fontsource-variable/inter";
 import "@fontsource-variable/montserrat";
 
 import { CreativeNotFound } from "@/components/site/CreativeNotFound";
 import { logTraffic } from "@/lib/admin";
 import appCss from "../styles.css?url";
-import fontUrl from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
-import headingFontUrl from "@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url";
+import fontUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { COMPANY } from "@/data/catalog";
 
 function NotFoundComponent() {
@@ -201,9 +199,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       // Loaded with the page so headings don't change shape after they appear.
       { rel: "preload", href: fontUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: headingFontUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss, type: "text/css" },
-      { rel: "icon", href: "/favicon.png?v=20261006", type: "image/png" },
+      { rel: "icon", href: "/favicon-96.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=20261006" },
     ],
   }),
@@ -234,14 +231,25 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 import { Toaster } from "@/components/ui/sonner";
-import { AIChatbot } from "@/components/site/AIChatbot";
-import { CHATBOT_PATHS } from "@/data/chatbotState";
+import { CHATBOT_PATHS, useChatbotOpen } from "@/data/chatbotState";
 import { useLocation } from "@tanstack/react-router";
+
+const AIChatbot = lazy(() => import("@/components/site/AIChatbot").then((m) => ({ default: m.AIChatbot })));
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
   const hasChatbot = CHATBOT_PATHS.includes(location.pathname);
+
+  // The assistant carries the whole product data; fetch it once the page has settled, or at
+  // once if a "Launch ASK ARKA" button is pressed first.
+  const chatOpen = useChatbotOpen();
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
+  const chatReady = settled || chatOpen;
 
   // Custom Analytics Tracker using non-blocking background task
   useEffect(() => {
@@ -278,7 +286,11 @@ function RootComponent() {
       <MotionConfig reducedMotion="user">
         <Outlet />
       </MotionConfig>
-      {hasChatbot && <AIChatbot />}
+      {hasChatbot && chatReady && (
+        <Suspense fallback={null}>
+          <AIChatbot />
+        </Suspense>
+      )}
       <Toaster position="top-center" offset={84} mobileOffset={84} closeButton />
     </QueryClientProvider>
   );

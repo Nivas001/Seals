@@ -159,7 +159,7 @@ function CatalogPage() {
                     </h2>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground bg-surface px-3 py-1 rounded-full border border-hairline">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground bg-surface px-3 py-1 rounded-full border border-hairline">
                       {category.products.length} products
                     </span>
                     <Link

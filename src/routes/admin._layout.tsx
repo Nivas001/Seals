@@ -205,7 +205,7 @@ function Shell() {
             <Menu size={18} />
           </button>
           <a className="brand" href="/admin/dashboard">
-            <img src="/logo-mark.png" alt="" />{" "}
+            <img src="/logo-mark.webp" alt="" />{" "}
             <span>
               AARRKKAA<small>Workspace</small>
             </span>

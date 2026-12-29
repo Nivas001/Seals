@@ -4,7 +4,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { TrustPoints } from "@/components/site/TrustPoints";
 import { getProductPageData, getCategories, getContactInfo } from "@/lib/catalog";
-import { absoluteImage } from "@/lib/media";
+import { absoluteImage, photoSet } from "@/lib/media";
 import { CreativeNotFound } from "@/components/site/CreativeNotFound";
 import { CreativePoster } from "@/components/ui/CreativePoster";
 import { AddToQuote } from "@/components/site/QuoteList";
@@ -19,27 +19,48 @@ export const Route = createFileRoute("/products/$category_/$item")({
   loader: async ({ params }) => {
     const pCategory = (params as any).category_ || (params as any).category;
     if (pCategory === "pumps" && params.item === "quantum-slurry-hyper-pump") {
-      return { isEasterEgg: true, type: "unobtainium", detail: null, siblings: [], allCategories: [], contactInfo: null };
+      return {
+        isEasterEgg: true,
+        type: "unobtainium",
+        detail: null,
+        siblings: [],
+        allCategories: [],
+        contactInfo: null,
+      };
     }
     if (pCategory === "bearings" && params.item === "anti-gravity-bearing") {
-      return { isEasterEgg: true, type: "antigravity", detail: null, siblings: [], allCategories: [], contactInfo: null };
+      return {
+        isEasterEgg: true,
+        type: "antigravity",
+        detail: null,
+        siblings: [],
+        allCategories: [],
+        contactInfo: null,
+      };
     }
     if (pCategory === "elastomers" && params.item === "flubber") {
-      return { isEasterEgg: true, type: "flubber", detail: null, siblings: [], allCategories: [], contactInfo: null };
+      return {
+        isEasterEgg: true,
+        type: "flubber",
+        detail: null,
+        siblings: [],
+        allCategories: [],
+        contactInfo: null,
+      };
     }
     const [pageData, allCategories, contactInfo] = await Promise.all([
       getProductPageData({ data: { slug: params.item } }),
       getCategories(),
-      getContactInfo()
+      getContactInfo(),
     ]);
     if (!pageData || !pageData.product) throw notFound();
-    return { 
-      isEasterEgg: false, 
-      detail: pageData.product, 
-      siblings: pageData.siblings || [], 
-      allCategories, 
-      contactInfo, 
-      type: null 
+    return {
+      isEasterEgg: false,
+      detail: pageData.product,
+      siblings: pageData.siblings || [],
+      allCategories,
+      contactInfo,
+      type: null,
     };
   },
   head: ({ loaderData }) => {
@@ -60,8 +81,8 @@ export const Route = createFileRoute("/products/$category_/$item")({
       return {
         meta: [
           { title: titles[loaderData.type as string] },
-          { name: "robots", content: "noindex" }
-        ]
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     const d = loaderData.detail!;
@@ -76,7 +97,12 @@ export const Route = createFileRoute("/products/$category_/$item")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
       ],
       scripts: [
         {
@@ -86,8 +112,18 @@ export const Route = createFileRoute("/products/$category_/$item")({
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: "https://www.aarrkkaa.com/" },
-              { "@type": "ListItem", position: 2, name: "Products", item: "https://www.aarrkkaa.com/products" },
-              { "@type": "ListItem", position: 3, name: d.category.name, item: `https://www.aarrkkaa.com/products/${d.category.slug}` },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Products",
+                item: "https://www.aarrkkaa.com/products",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: d.category.name,
+                item: `https://www.aarrkkaa.com/products/${d.category.slug}`,
+              },
               { "@type": "ListItem", position: 4, name: d.name, item: url },
             ],
           }),
@@ -104,11 +140,11 @@ export const Route = createFileRoute("/products/$category_/$item")({
             category: d.category.name,
             brand: {
               "@type": "Brand",
-              name: "AARRKKAA International"
-            }
-          })
-        }
-      ]
+              name: "AARRKKAA International",
+            },
+          }),
+        },
+      ],
     };
   },
   component: ItemPage,
@@ -133,16 +169,19 @@ function ItemPage() {
   const allCategories = data.allCategories || [];
   const relatedCategories = allCategories.filter((cat: any) => cat.slug !== c.slug);
 
-
   return (
     <div className="min-h-screen bg-background text-ink">
       <Navbar />
       <main className="pt-28 sm:pt-32">
         <section className="page-wrap">
           <nav aria-label="Breadcrumb" className="text-[12px] text-muted-foreground">
-            <Link to="/" className="inline-block py-2 hover:text-ink">Home</Link>
+            <Link to="/" className="inline-block py-2 hover:text-ink">
+              Home
+            </Link>
             <span className="mx-1.5">/</span>
-            <Link to="/products" className="inline-block py-2 hover:text-ink">Products</Link>
+            <Link to="/products" className="inline-block py-2 hover:text-ink">
+              Products
+            </Link>
             <span className="mx-1.5">/</span>
             <Link
               to="/products/$category"
@@ -157,7 +196,7 @@ function ItemPage() {
 
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" />
                 {c.name}
               </div>
@@ -180,7 +219,18 @@ function ItemPage() {
                 >
                   Request a quote <ArrowRight className="h-4 w-4" />
                 </Link>
-                <AddToQuote size="lg" className="!h-auto !px-5 !py-3" label="Add to quote list" item={{ slug: d.slug, name: d.name, category: c.name, categorySlug: c.slug, image: d.image || c.image }} />
+                <AddToQuote
+                  size="lg"
+                  className="!h-auto !px-5 !py-3"
+                  label="Add to quote list"
+                  item={{
+                    slug: d.slug,
+                    name: d.name,
+                    category: c.name,
+                    categorySlug: c.slug,
+                    image: d.image || c.image,
+                  }}
+                />
                 <a
                   href={`tel:${phone.replace(/\s+/g, "")}`}
                   className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-5 py-3 text-sm font-semibold text-ink hover:bg-white"
@@ -200,6 +250,8 @@ function ItemPage() {
               {d.image || c.image ? (
                 <img
                   src={d.image || c.image}
+                  srcSet={photoSet(d.image || c.image)}
+                  sizes="(min-width: 1024px) 46vw, 92vw"
                   alt={`${d.name} — ${c.name}`}
                   data-morph-target=""
                   style={{ viewTransitionName: CATEGORY_MORPH }}
@@ -230,7 +282,7 @@ function ItemPage() {
         <section className="page-wrap mt-16 sm:mt-16">
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-[1.5rem] border border-hairline bg-surface p-6 shadow-soft lg:col-span-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                 Specifications
               </div>
               <h2 className="mt-1 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">
@@ -238,8 +290,11 @@ function ItemPage() {
               </h2>
               <dl className="mt-6 divide-y divide-hairline">
                 {d.specs.map((s: any) => (
-                  <div key={s.label} className="grid grid-cols-1 gap-1 px-2 py-3 transition-colors hover:bg-brass/[0.06] sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
-                    <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <div
+                    key={s.label}
+                    className="grid grid-cols-1 gap-1 px-2 py-3 transition-colors hover:bg-brass/[0.06] sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                       {s.label}
                     </dt>
                     <dd className="break-words text-sm font-medium text-ink">{s.value}</dd>
@@ -247,12 +302,13 @@ function ItemPage() {
                 ))}
               </dl>
               <p className="mt-4 text-xs text-muted-foreground">
-                Specifications are typical and vary by variant. Share your duty conditions for an exact recommendation.
+                Specifications are typical and vary by variant. Share your duty conditions for an
+                exact recommendation.
               </p>
             </div>
 
             <div className="rounded-[1.5rem] border border-hairline bg-ink p-6 text-background shadow-soft">
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                 Key benefits
               </div>
               <h2 className="mt-1 font-display text-2xl font-black tracking-tight sm:text-3xl">
@@ -260,7 +316,10 @@ function ItemPage() {
               </h2>
               <ul className="mt-6 space-y-3">
                 {d.benefits.map((b: any) => (
-                  <li key={b.text} className="flex items-start gap-3 text-sm leading-relaxed text-background/90">
+                  <li
+                    key={b.text}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-background/90"
+                  >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
                     <span>{b.text}</span>
                   </li>
@@ -270,8 +329,10 @@ function ItemPage() {
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className={`rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-1 ${d.applications.length ? "" : "hidden"}`}>
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+            <div
+              className={`rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-1 ${d.applications.length ? "" : "hidden"}`}
+            >
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                 Applications
               </div>
               <h3 className="mt-1 font-display text-xl font-black tracking-tight text-ink">
@@ -281,7 +342,7 @@ function ItemPage() {
                 {d.applications.map((a: any) => (
                   <span
                     key={a.text}
-                    className="rounded-full border border-hairline bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-ink/70"
+                    className="rounded-full border border-hairline bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/70"
                   >
                     {a.text}
                   </span>
@@ -293,7 +354,7 @@ function ItemPage() {
               <div className="rounded-[1.5rem] border border-hairline bg-surface p-6 lg:col-span-2">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                       In the same range
                     </div>
                     <h3 className="mt-1 font-display text-xl font-black tracking-tight text-ink">
@@ -303,7 +364,7 @@ function ItemPage() {
                   <Link
                     to="/products/$category"
                     params={{ category: c.slug }}
-                    className="text-xs font-semibold uppercase tracking-[0.08em] text-ink/70 hover:text-ink"
+                    className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/70 hover:text-ink"
                   >
                     View all →
                   </Link>
@@ -345,6 +406,8 @@ function ItemPage() {
                   {o.image ? (
                     <img
                       src={o.image}
+                      srcSet={photoSet(o.image)}
+                      sizes="(min-width: 1024px) 25vw, 46vw"
                       alt={o.name}
                       loading="lazy"
                       decoding="async"
@@ -374,7 +437,8 @@ function ItemPage() {
                   Need this {d.name.toLowerCase()} for your line?
                 </h3>
                 <p className="mt-3 max-w-xl text-sm text-background/70">
-                  Share your duty conditions and drawings — our team responds with a technical recommendation and a firm quote.
+                  Share your duty conditions and drawings — our team responds with a technical
+                  recommendation and a firm quote.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 sm:justify-end">
@@ -400,7 +464,9 @@ function ItemPage() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-background/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{c.name}</div>
+            <div className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              {c.name}
+            </div>
             <div className="truncate font-display text-base font-black text-ink">{d.name}</div>
           </div>
           <Link

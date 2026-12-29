@@ -65,7 +65,7 @@ export function Footer() {
               <FileDown className="h-5 w-5 text-ink" strokeWidth={2.25} />
             </span>
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                 Product catalog · PDF
               </div>
               <h4 className="mt-1 text-lg font-semibold tracking-tight text-ink sm:text-xl">
@@ -82,7 +82,7 @@ export function Footer() {
         {/* How things work: quick links into the explainer page */}
         <div className="mb-10 flex flex-col gap-4 rounded-2xl border border-hairline bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brass">How things work</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">How things work</div>
             <p className="mt-1 text-sm text-muted-foreground">Scroll-through explainers of the parts we supply.</p>
           </div>
           <ul className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ export function Footer() {
 
           {/* Products */}
           <div className="hidden sm:block">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Products
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -150,7 +150,7 @@ export function Footer() {
 
           {/* Company */}
           <div className="hidden sm:block">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Company
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -164,7 +164,7 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Reach us
             </h4>
             <ul className="mt-4 space-y-3 text-sm text-ink/60">
@@ -195,7 +195,7 @@ export function Footer() {
 
         {/* Local buying pages: crawlable links on every page for "buy X in Hosur" searches */}
         <nav aria-label="Buy in Hosur" className="mt-8 border-t border-hairline pt-6 sm:mt-12">
-          <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Buy in Hosur
           </h4>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">

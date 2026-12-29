@@ -146,7 +146,7 @@ function BuyPage() {
 
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 text-brass" aria-hidden />
                 Hosur · Krishnagiri · Bengaluru
               </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { photoSet } from "@/lib/media";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -60,6 +61,8 @@ export function ProductItemCard({
               layoutId={layoutId}
               transition={SPRING}
               src={image}
+              srcSet={photoSet(image)}
+              sizes="(min-width: 1024px) 25vw, 46vw"
               alt={product.image ? "" : `${category.name}, representative photo`}
               width={640}
               height={480}
@@ -191,6 +194,8 @@ function QuickLook({
                       layoutId={layoutId}
                       transition={SPRING}
                       src={image}
+                      srcSet={photoSet(image)}
+                      sizes="(min-width: 1024px) 46vw, 92vw"
                       alt={product.name}
                       className="h-full w-full object-cover"
                     />

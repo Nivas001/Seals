@@ -129,7 +129,7 @@ function Login() {
         <ArrowLeft size={16} /> Website
       </a>
       <form className="glass entrance" onSubmit={submit}>
-        <img src="/logo-mark.png" alt="" width="54" />
+        <img src="/logo-mark.webp" alt="" width="54" />
         <p className="eyebrow">AARRKKAA International</p>
         <h1>
           {mode === "setup"
