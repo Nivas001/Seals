@@ -4,6 +4,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { runWithDb } from "@/lib/db";
+import { withEdgeCache } from "@/lib/edge-cache";
 
 type ServerEntry = {
   fetch: (request: Request) => Promise<Response> | Response;
@@ -48,25 +49,27 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async scheduled(_event, env) { await runWithDb(env.DATABASE_URL,dispatch); },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === "aarrkkaa.com") {
       url.hostname = "www.aarrkkaa.com";
       return Response.redirect(url, 308);
     }
 
-    return await runWithDb(env.DATABASE_URL, async () => {
-      try {
-        const handler = await getServerEntry();
-        const response = await handler.fetch(request);
-        return await normalizeCatastrophicSsrResponse(response);
-      } catch (error) {
-        console.error(error);
-        return new Response(renderErrorPage(), {
-          status: 500,
-          headers: { "content-type": "text/html; charset=utf-8" },
-        });
-      }
-    });
+    return await withEdgeCache(request, ctx, (req) =>
+      runWithDb(env.DATABASE_URL, async () => {
+        try {
+          const handler = await getServerEntry();
+          const response = await handler.fetch(req);
+          return await normalizeCatastrophicSsrResponse(response);
+        } catch (error) {
+          console.error(error);
+          return new Response(renderErrorPage(), {
+            status: 500,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+      }),
+    );
   },
 } satisfies ExportedHandler<Cloudflare.Env>;
